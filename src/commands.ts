@@ -3,6 +3,7 @@ import { defineCommand } from '@unbrained/pm-cli/sdk/authoring';
 import type { CommandHandlerContext, ExtensionApi, FlagDefinition } from '@unbrained/pm-cli/sdk/authoring';
 import { createScreening, assessCandidate, resolveScreening, nextScreening, screeningReport, checkScreening, screeningPacket } from './api.ts';
 import { parse, CreateScreeningInputSchema, AssessCandidateInputSchema, ResolveInputSchema } from './schema.ts';
+import { reviewTrackerFrame, TrackerReviewInputSchema } from './tracker-review.ts';
 import { persistedSchemaPort } from './host.ts';
 import type { Host } from './host.ts';
 import { insist, refusal, ScreeningRefusal } from './errors.ts';
@@ -43,6 +44,10 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
     insist(command === 'packet' || (ctx.global.outputCursor === undefined && ctx.global.outputLimit === undefined), 'invalid_input', 'Pagination applies only to screen packet');
     insist(flags.cursor === undefined || ctx.global.outputCursor === undefined, 'invalid_input', 'Choose one continuation transport', 'Use package --cursor');
     insist(flags.limit === undefined || ctx.global.outputLimit === undefined, 'invalid_input', 'Choose one limit transport', 'Use --limit or --output-limit');
+    if (command === 'corpus-review') {
+      const input = flags.input === undefined ? undefined : parse(TrackerReviewInputSchema, await inputJson(flags.input));
+      return fitEnvelope(host, envelope(reviewTrackerFrame(input)), budget);
+    }
     const id = await host.normalizeId!(command === 'create' ? scalar(flags.id) : scalar(ctx.args[0])); let data: ScreeningData;
     if (['create', 'assess', 'resolve'].includes(command)) {
       const raw = await inputJson(flags.input); insist(!Object.keys(raw).some(key => ['id', 'op', 'revision'].includes(key)), 'invalid_input', 'Use explicit identity and revision flags');
@@ -65,6 +70,7 @@ export function register(api: ExtensionApi): void {
   api.registerItemTypes([{ name: 'Screening', folder: 'screenings', description: 'Frozen population and evidence eligibility judgments' }]);
   api.registerItemFields([{ name: 'screen_state', type: 'object', optional: true }]);
   const definitions = [
+    ['corpus-review', [], ['input'], 'Compare attributed review evidence for the frozen public tracker frame', 'pm screen corpus-review --input -'],
     ['create', [], ['id', 'input', 'op'], 'Freeze a declared protocol and candidate population', 'pm screen create --id review --op birth --input -'],
     ['next', ['id'], ['reviewer'], 'Read the canonical next missing or uncertain assessment', 'pm screen next review --reviewer first'],
     ['assess', ['id'], ['input', 'op', 'revision'], 'Record or explicitly amend a criterion vector', 'pm screen assess review --op judgment --revision <hash> --input -'],
@@ -76,6 +82,6 @@ export function register(api: ExtensionApi): void {
   for (const format of ['json', 'toon'] as const) api.registerRenderer(format, ctx => renderOutput(ctx.result, format).trimEnd(), { commands: definitions.map(([name]) => `screen ${name}`) });
   for (const [name, args, names, description, example] of definitions) {
     const flags: FlagDefinition[] = [...names, 'budget'].map(flag => ({ long: `--${flag}`, value_type: 'string', value_name: flag, description: `${flag}; ${example}` }));
-    api.registerCommand(defineCommand({ ...(['next', 'report', 'check', 'packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `screen ${name}`, description, intent: 'Preserve selection context, unknowns and exact population accounting', arguments: args.map(arg => ({ name: arg, required: true, description: 'Authorized screening owner' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
+    api.registerCommand(defineCommand({ ...(['next', 'report', 'check', 'packet', 'corpus-review'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `screen ${name}`, description, intent: 'Preserve selection context, unknowns and exact population accounting', arguments: args.map(arg => ({ name: arg, required: true, description: 'Authorized screening owner' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
   }
 }

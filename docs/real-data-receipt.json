@@ -237,6 +237,19 @@
   "resume_baseline_bytes": 4265430,
   "resume_packet_bytes": 43812,
   "resume_reduction_percent": 98.97,
+  "public_tracker_review": {
+    "owner_id": null,
+    "revision": "9914015a19db8e124044ec36b7b7a4f90596afaafe81aa9a27a577ffd1fc889b",
+    "source_completeness": "declared_partial",
+    "frame": "tracker-items",
+    "candidates": 80,
+    "policy_sha256": "7895972aff12e8ffe8f84c83408208c470c87cecd37a1045c78a243c53f2f1fd",
+    "protocol_approval": null,
+    "evidence_origin": "published",
+    "second_pass": null,
+    "reviewer_agreement": null,
+    "adjudication": null
+  },
   "synthetic_controls": {
     "synthetic": true,
     "aliases": 5,

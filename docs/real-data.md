@@ -20,9 +20,43 @@ The tracker frame's primary exclusion counts are 10 under the release/version-on
 
 All 87 submitted real criterion vectors match the independent mechanical truth table and explicit expected-ID sets. The oracle does not call the production reducer. This checks implementation consistency, not the scientific or domain accuracy of the submitted judgments.
 
-One implementing recorder prepared the public judgments. No second independent reviewer or maintainer protocol approval was supplied. Agreement, blinding and independent adjudication are therefore **not measured**. A package Feature retains that acceptance work for the orchestrator. Two named slots alone would not establish independence; no second pass has been fabricated.
+One implementing recorder prepared the public judgments. No second independent reviewer or maintainer protocol approval was supplied. Agreement, blinding and independent adjudication are therefore **not measured**. The machine receipt records the outstanding evidence in `public_tracker_review`. Two named slots alone would not establish independence; no second pass has been fabricated.
 
 The synthetic controls are separate: five exact aliases, ten unavailable-source candidates, three criterion disagreements and one changed source. Counts remain 15 imported = 10 canonical + 5 aliases. Before disagreement, all ten canonical candidates are uncertain and none excluded. After disagreement, seven are uncertain and three conflict. A changed-source adapter yields changed freshness without rewriting historical decisions.
+
+## Independent review of the tracker frame
+
+`pm screen corpus-review --json` and the SDK function `reviewTrackerFrame()` return the published evidence. The receipt currently has 80 candidates and null values for approval, second pass, reviewer agreement and adjudication. The 80 selected IDs form a declared subset of the four snapshots. An approval on its own leaves agreement unmeasured. The historical mechanical figure covers all 87 vectors across three frames.
+
+For an independent pass, give the reviewer the predeclared rule in item 2 of [the frozen protocol](policy-examples.md) and an answer-free manifest. The following projection emits only candidate IDs, pinned source locations and snapshot hashes. Run it before handing over the manifest. The original fixture and the mechanical receipt contain the first recorder’s answers.
+
+```sh
+jq '{policy_sha256: .policy_digest, candidates: [
+  .sets[] | select(.key == "tracker-items") | .rows[] |
+  {candidate: .id, public_snapshot, source_ref}
+]}' test/fixtures/public-corpus.json > review-manifest.json
+```
+
+Assess the title, description, body and comments in each pinned item. For each candidate record `candidate`, `source_sha256` (the manifest’s `source_ref.content_digest`), `inclusion`, `exclusion` and a `reason`. Both criteria accept `met`, `not_met` and `unknown`. Freeze and attribute that review before comparing answers.
+
+The SDK accepts `reviewTrackerFrame(evidence)`. The CLI accepts the same JSON via standard input.
+
+```sh
+pm screen corpus-review --input - --json < evidence.json
+pm screen corpus-review --input - < evidence.json
+```
+
+The top-level input has three nullable fields. Supply null for each missing record. Each supplied record needs an `author` attribution key, the frozen `policy_sha256` and a `record` with an HTTPS `public_uri` and the SHA-256 `content_digest` of the supporting artifact. The policy SHA-256 is `7895972aff12e8ffe8f84c83408208c470c87cecd37a1045c78a243c53f2f1fd`.
+
+| Field | Additional content |
+| --- | --- |
+| `protocol_approval` | `role: "maintainer"` and an attributable decision approving item 2 of that exact policy |
+| `second_pass` | `independently_prepared: true` and `assessments` containing exactly one source-bound row per frozen ID |
+| `adjudication` | The returned `second_pass.digest` as `second_pass_digest`, plus one or more disputed `decisions`. Each decision has `candidate`, `inclusion`, `exclusion` and `rationale` |
+
+Agreement counts an item only when both criterion values match, including explicit unknowns. The report gives the original denominator, number agreed, disputed IDs and IDs awaiting adjudication. An adjudication records the chosen vector and points to the attributed rationale. It preserves the original agreement. The secondary pass digest normalizes row order to the frozen manifest.
+
+Caller-supplied records carry `evidence_origin: caller_supplied`. The caller verifies the referenced documents, maintainer authority and independent preparation. Running the comparison reads no external source and makes no change to the published receipt. Published results have `evidence_origin: published`.
 
 ## Bytes and resume
 

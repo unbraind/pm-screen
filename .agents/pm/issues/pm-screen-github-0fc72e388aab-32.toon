@@ -6,8 +6,35 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-screen#32","github_author:unbraind"
 created_at: "2026-11-24T19:11:52Z"
-updated_at: "2026-11-26T12:36:20.704Z"
+updated_at: "2026-11-29T08:58:29.844Z"
 author: pm-github
+comments[8]{created_at,author,text}:
+  "2026-11-29T08:18:01.754Z",codex-agent,"The imported issue and the earlier pm-screen-independent-review feature identify the same frozen 80-item frame. Checking the published evidence, existing assessment and resolution behavior, and whether any attributable protocol decision or second review was actually supplied."
+  "2026-11-29T08:19:22.286Z",codex-agent,"Baseline 9c8b191: the frozen tracker-items set has 80 candidates and only recorded-pass. The fixture explicitly says maintainer_protocol_approval=not_supplied and second_independent_pass=not_supplied. The machine receipt reports mechanical 87/87 and no measured reviewer agreement. The linked merged PR records the same limitation. Requested genuine external evidence. Scope the SDK and CLI comparison to the exact frozen tracker frame; compare both criterion values before adjudication and report missing documents explicitly."
+  "2026-11-29T08:27:36.910Z",codex-agent,Added the frozen-frame comparison through the public SDK and screen corpus-review. Caller-supplied evidence is labelled separately from published evidence; both criterion values and the entire source-bound frame are checked before adjudication. The documented answer-free manifest produced 80 unique IDs and four exact public snapshots. Pinned pm test ran the four linked regressions successfully. The receipt regression also detected an intermediate public receipt missing the new source completeness field; regenerated that field before final gates.
+  "2026-11-29T08:32:56.865Z",codex-agent,"Verified the tracker frame has complete accounting for its 80 selected IDs but the acquisition fixture declares the source population partial. The SDK, CLI envelope and machine report now preserve that original sampling qualification; a regression compares it directly with the original fixture. The first packed pass completed 80 CLI invocations per manager with both SDK runtimes. Rechecking the final artifact after the qualification correction."
+  "2026-11-29T08:34:37.067Z",codex-agent,"Behavioral revert proof: nine isolated mutations compiled, each failed its named regression with the expected assertion, and all nine passed again after restoring and rebuilding. (1) Dropping an attributed approval lost its evidence pin. (2) Treating the declared sample as exhaustive contradicted the fixture. (3) Accepting a different policy hash lost the approval binding. (4) Accepting the original recorder lost independent attribution. (5) Accepting a different source hash lost the frozen source binding. (6) Ignoring exclusion votes hid a same-disposition disagreement. (7) Discarding adjudication left the resolved identity pending. (8) Accepting a stale pass digest reused the wrong adjudication. (9) Ignoring the CLI submission returned the published result instead of the SDK comparison. Tests: node --test --test-concurrency=2 test/tracker-review.test.ts. The positive approval and second-pass inputs are synthetic controls only."
+  "2026-11-29T08:36:58.540Z",codex-agent,"Final focused and referencing tests: 90/90 passed with two workers at PR quick depth, including 50 seeded SDK sequences, JSON/TOON parity, no-git CLI dispatch, corpus/privacy guards, independent frame comparison and the existing revert regression assertions. Typecheck and lint passed. All 113 declarations audited across 26 production files have docstrings; zero clone pairs. Public machine receipt regeneration and the full existing revert harnesses are checked separately."
+  "2026-11-29T08:48:27.458Z",codex-agent,"Final packed comparison passed with Git absent. Both npm/Node and Bun/Bun executed 80 CLI commands per installation, including JSON and TOON with the full synthetic 80-candidate submission; each installed SDK produced the same receipt. The same 53-file archive was used for both managers. SHA-256 b3ca7d14feac582d44a1fa6186b2062b29530f6b941298d0bc181afac00e8c9d."
+  "2026-11-29T08:58:26.645Z",codex-agent,"Final local evidence: node test/revert.acceptance.ts passed 8 baseline tests and rejected 10 defects; node test/review-revert.acceptance.ts passed 33 baseline tests and rejected 32 defects. All restored tests passed. node test/real-data.acceptance.ts reproduced the public receipt byte-for-byte across 3 frames and 87 vectors. The final pm-linked test passed 4/4. Package docstring inventory was 26 files and 113 declarations. The pinned isolated-home tracker health passed all 10 checks; the host-wide pm-github extension uses a different pm-cli version. Actual maintainer protocol approval and an independently prepared second assessment remain outstanding. No off-package instance of this corpus-review gap was found. The pull request is a draft pending these external records; it does not certify their existence."
+files[10]{path,scope}:
+  index.ts,project
+  src/commands.ts,project
+  src/output.ts,project
+  src/tracker-frame.ts,project
+  src/tracker-review.ts,project
+  test/corpus-privacy.test.ts,project
+  test/install.acceptance.ts,project
+  test/real-data.acceptance.ts,project
+  test/real-data.test.ts,project
+  test/tracker-review.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/tracker-review.test.ts,project,120,codex-agent,"2026-11-29T08:24:01.631Z",local_mutation,feat/independent-screening-judgments
+docs[4]{path,scope}:
+  docs/real-data-receipt.json,project
+  docs/real-data.md,project
+  docs/review-status.md,project
+  README.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-11-24T19:11:52Z"

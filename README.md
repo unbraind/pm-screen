@@ -2,7 +2,7 @@
 
 Evidence selection is context. An agent may remember five useful results but forget which other candidates it considered, why it excluded them, or which sources it could not assess. `pm-screen` preserves that selection protocol and every disposition in native pm items, so another agent can resume from explicit reasons and unknowns.
 
-Maintainer protocol approval and a second independent corpus reviewer remain outstanding.
+The published 80-item tracker frame has one recorder. Use `pm screen corpus-review` to inspect its approval, reviewer agreement and adjudications.
 
 ## Install
 
@@ -63,6 +63,7 @@ Every command defaults to TOON and accepts `--json` with identical versioned sem
 
 | Command | Example | Effect |
 | --- | --- | --- |
+| corpus-review | `pm screen corpus-review --json` | Read the public 80-item comparison. Supply external records with `--input -` |
 | create | `pm screen create --id review --op birth --input -` | Freeze question, protocol and population |
 | next | `pm screen next review --reviewer first` | Return the next missing or uncertain slot; does not claim it |
 | assess | `pm screen assess review --revision <hash> --op assessment-1 --input -` | Record or explicitly amend a criterion vector |
@@ -140,7 +141,7 @@ async function screen(definition: Definition, vector: Vector) {
 }
 ```
 
-The seven operations are `createScreening`, `nextScreening`, `assessCandidate`, `resolveScreening`, `screeningReport`, `checkScreening` and `screeningPacket`. Each takes an authorized `Host`, strict typed input and optional `{budget}`. They share the exact CLI kernels and write-result preflight. `readScreening` returns the complete selected-owner snapshot for in-process work. Pure `deriveEligibility(protocol, vector)` and `deriveScreeningReport(state)` provide deterministic accounting; `canonical`, `digest` and `readState` are also exported.
+The seven native owner operations are `createScreening`, `nextScreening`, `assessCandidate`, `resolveScreening`, `screeningReport`, `checkScreening` and `screeningPacket`. Each takes an authorized `Host`, strict typed input and optional `{budget}`. They share the exact CLI kernels and write-result preflight. `readScreening` returns the complete selected-owner snapshot for in-process work. Pure `deriveEligibility(protocol, vector)` and `deriveScreeningReport(state)` provide deterministic accounting; `canonical`, `digest` and `readState` are also exported.
 
 Strict nested schemas are public: `SourceRefSchema`, `ProtocolSchema`, `PopulationSchema`, `VectorSchema`, `DefinitionSchema`, `AssessmentSchema`, `AdjudicationSchema`, `ScreeningStateSchema`, every request schema and every output schema. Native references are `{item_id,item_hash,field_pointer,content_digest,citation_id?}`; the empty JSON pointer denotes the whole supplied snapshot. Artifact references are `{public_uri,content_digest}`. Snapshot references do not assert an atomic cross-item view.
 
@@ -161,11 +162,11 @@ Counts prove accounting for the submitted frame, not search recall or truth.
 
 ## Without git
 
-All seven domain operations, SDK imports, native history and replay work in a plain tracker with Git absent. Repository release tooling requires Git. No hosted services, source mutations or side database are used.
+The public corpus comparison, all seven owner operations, SDK imports, native history and replay work in a plain tracker with Git absent. Repository release tooling requires Git. No hosted services, source mutations or side database are used.
 
 ## Public evidence and quality
 
-The frozen evidence covers five open issues from three public repositories, 80 items from four public tracker snapshots, and two search hits. Exact results and byte measurements are in [the real-data report](docs/real-data.md) and [machine receipt](docs/real-data-receipt.json). Five alias, ten unavailable-source, three disagreement and one changed-source controls are synthetic and reported separately. Public judgments have one implementing recorder; maintainer protocol approval and independent reviewer agreement remain unverified.
+The frozen evidence covers five open issues from three public repositories, 80 items from four public tracker snapshots, and two search hits. Exact results and byte measurements are in [the real-data report](docs/real-data.md) and [machine receipt](docs/real-data-receipt.json). Five alias, ten unavailable-source, three disagreement and one changed-source controls are synthetic and reported separately. For the 80-item tracker frame, `reviewTrackerFrame()` and `pm screen corpus-review` return the published evidence. Both protocol approval and independent second-pass judgments are outstanding. Pass an attributed submission to the SDK or CLI to compare all 80 criterion vectors. The real-data report documents the input and blinded handoff.
 
 | Frame | Candidates | Included | Excluded | Unresolved | Raw tokens | Full packet tokens |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

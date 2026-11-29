@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { encode } from '@toon-format/toon';
 import { fitOutputEnvelope, OutputEnvelopeFitError } from '@unbrained/pm-cli/sdk';
 import { KeySchema, DigestSchema, CommittedResultSchema, EntrySchema, AssessmentSchema, AdjudicationSchema, ProtocolSchema, textSchema, parse } from './schema.ts';
+import { TrackerReviewReportSchema } from './tracker-review.ts';
 import { guardSubmitted } from './privacy.ts';
 import { ScreeningRefusal, insist, exitCode } from './errors.ts';
 import type { Host } from './host.ts';
@@ -14,9 +15,10 @@ export const DecisionSchema = z.strictObject({ candidate: KeySchema, disposition
 export const ScreeningReportSchema = z.strictObject({ question: textSchema(400), protocol: ProtocolSchema, scope_description: textSchema(400), imported: count, canonical: count, aliases: count, counts: z.strictObject({ included: count, excluded: count, pending: count, uncertain: count, conflict: count }), primary_reasons: z.array(z.strictObject({ criterion: KeySchema, count })), all_witnessed_reasons: z.array(z.strictObject({ criterion: KeySchema, count })), secondary_totals_may_overlap: z.literal(true), unresolved: z.array(z.strictObject({ candidate: KeySchema, disposition })), receipt: z.strictObject({ population_digest: DigestSchema, protocol_digest: DigestSchema, source_manifest_digest: DigestSchema, imported_equals_canonical_plus_aliases: z.boolean(), canonical_equals_disposition_sum: z.boolean(), accounted_for: count, decisions: count, unresolved: count, complete_accounting: z.literal(true), screening_complete: z.boolean() }), source_completeness: z.enum(['declared_complete', 'declared_partial']), current_freshness: z.literal('unknown'), reviewer_slots: z.array(KeySchema), independent_review_verified: z.literal(false) });
 /** Exact original result plus currently observed revision for replay recovery. */
 export const MutationReceiptSchema = z.strictObject({ ...owner, operation_id: KeySchema, request_digest: DigestSchema, replayed: z.boolean(), result: CommittedResultSchema, result_digest: DigestSchema, outcome: z.literal('committed') });
-/** Strict public result variants for the seven operations. */
+/** Strict public result variants for screening operations and the public corpus comparison. */
 export const ScreeningDataSchema = z.union([
   MutationReceiptSchema,
+  TrackerReviewReportSchema,
   ScreeningReportSchema.extend(owner),
   z.strictObject({ ...owner, reviewer: KeySchema, candidate: EntrySchema.nullable(), missing_criteria: z.array(KeySchema), protocol_digest: DigestSchema, source_digest: DigestSchema.nullable(), allocation: z.literal(false) }),
   z.strictObject({ ...owner, protocol_digest: DigestSchema, population_digest: DigestSchema, source_manifest_digest: DigestSchema, current_freshness: z.enum(['current', 'changed', 'missing', 'inaccessible', 'unknown']), sources: z.array(z.strictObject({ candidate: KeySchema, status: z.enum(['current', 'changed', 'missing', 'inaccessible', 'unknown']) })), historical_judgments_unchanged: z.literal(true) }),
