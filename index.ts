@@ -22,3 +22,7 @@ export { DecisionSchema, ScreeningReportSchema, MutationReceiptSchema, Screening
 export type { ScreeningData, ScreeningEnvelope, MutationReceipt, OutputOptions } from './src/output.ts';
 /** Typed refusals with remedies and stable process exit categories. */
 export { ScreeningRefusal, exitCode } from './src/errors.ts';
+/** Compare external review evidence for the frozen public tracker frame. */
+export { reviewTrackerFrame, TrackerReviewInputSchema, TrackerReviewReportSchema } from './src/tracker-review.ts';
+/** Typed protocol approval, second-pass judgments and adjudication submission. */
+export type { TrackerReviewInput } from './src/tracker-review.ts';

@@ -10,7 +10,9 @@ import { locateTool, commandShell, commandPath } from '../scripts/consumer-tools
 import { npmEnvironment } from '../scripts/environment.ts';
 import { privateCases } from './path-cases.ts';
 import { definition, vector } from './helpers.ts';
-import { digest } from '../dist/index.js';
+import { digest, reviewTrackerFrame } from '../dist/index.js';
+import type { TrackerReviewInput } from '../dist/index.js';
+import { firstPass } from '../dist/src/tracker-frame.js';
 /** Execute a bounded, credential-free consumer process and assert its real exit code. */
 function execute(executable: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, input?: string, expected = 0): string {
   const command = isAbsolute(executable) ? executable : locateTool(executable, commandPath(env));
@@ -33,7 +35,26 @@ test('one captured tarball works through npm bun npx bunx and both SDK runtimes 
       /** Exercise the installed extension with no Git executable available. */
       const run = (args: string[], input?: string, expected = 0) => { commands++; return execute(runner, [...prefix, ...args], cwd, safe, input, expected); };
       run(['init', 'packed', '--defaults', '--agent-guidance', 'skip', '--no-merge-fence']); run(['package', 'install', './node_modules/pm-screen']); assert.match(run(['screen', '--help']), /screen/);
-      const contracts = run(['contracts', '--json', '--output-budget', 'unbounded']); for (const command of ['create', 'next', 'assess', 'resolve', 'report', 'check', 'packet']) assert.ok(contracts.includes(`screen ${command}`));
+      const contracts = run(['contracts', '--json', '--output-budget', 'unbounded']); for (const command of ['create', 'next', 'assess', 'resolve', 'report', 'check', 'packet', 'corpus-review']) assert.ok(contracts.includes(`screen ${command}`));
+      const reviewArgs = ['screen', 'corpus-review'];
+      const publishedReview = JSON.parse(run([...reviewArgs, '--json']));
+      assert.equal(publishedReview.data.candidates, 80);
+      assert.equal(publishedReview.data.reviewer_agreement, null);
+      assert.deepEqual(decode(run(reviewArgs)), publishedReview);
+      const trace = { policy_sha256: reviewTrackerFrame().policy_sha256, record: { public_uri: 'https://example.org/control', content_digest: digest('control') } };
+      const evidence: TrackerReviewInput = {
+        protocol_approval: { ...trace, author: 'fixture-maintainer', role: 'maintainer' },
+        second_pass: {
+          ...trace, author: 'fixture-reviewer', independently_prepared: true,
+          assessments: firstPass.map(([candidate, source_sha256]) => ({ candidate, source_sha256, inclusion: 'unknown', exclusion: 'unknown', reason: 'Synthetic control' })),
+        },
+        adjudication: null,
+      };
+      const submitted = JSON.stringify(evidence);
+      const compared = JSON.parse(run([...reviewArgs, '--input', '-', '--budget', '8192', '--json'], submitted));
+      assert.equal(compared.data.reviewer_agreement.compared, 80);
+      assert.equal(compared.data.reviewer_agreement.agreed, 0);
+      assert.deepEqual(decode(run([...reviewArgs, '--input', '-', '--budget', '8192'], submitted)), compared);
       const queueSpec = definition();
       const queueBirth = JSON.parse(run(['screen', 'create', '--id', 'packed-queue', '--op', 'birth', '--input', '-', '--json'], JSON.stringify(queueSpec)));
       const queueNext = JSON.parse(run(['screen', 'next', 'packed-queue', '--reviewer', 'first', '--json'])).data;
@@ -43,7 +64,9 @@ test('one captured tarball works through npm bun npx bunx and both SDK runtimes 
       assert.equal(queueJson.data.candidate.canonical_candidate_id, 'candidate-1', 'Packed CLI must advance beyond uncertain work'); assert.deepEqual(decode(run(queueArgs)), queueJson);
       writeFileSync(join(cwd, 'queue-sdk.ts'), `
 import assert from 'node:assert/strict';
-import {createDirectoryHost,readScreening,createScreening,assessCandidate,resolveScreening,nextScreening,digest} from 'pm-screen';
+import {reviewTrackerFrame,createDirectoryHost,readScreening,createScreening,assessCandidate,resolveScreening,nextScreening,digest} from 'pm-screen';
+assert.deepEqual(reviewTrackerFrame(), ${JSON.stringify(publishedReview.data)});
+assert.deepEqual(reviewTrackerFrame(${submitted}), ${JSON.stringify(compared.data)});
 const host=createDirectoryHost(process.cwd()+'/.agents/pm','consumer'); const id='packed-queue';
 const owner=await readScreening(host,id); const next=await nextScreening(host,{id,reviewer:'first'});
 assert.equal(next.candidate.canonical_candidate_id,'candidate-1','Packed SDK must advance beyond uncertain work');

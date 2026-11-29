@@ -46,7 +46,7 @@ function readBoundaries(source: string): void {
 }
 
 test('public fixture guard rejects private citations and credential/path canaries', async () => {
-  for (const file of ['scripts/acquire-corpus.ts', 'scripts/corpus-input.ts', 'test/corpus.ts', 'test/fixtures/public-corpus.json', 'test/fixtures/expected-decisions.json', 'test/fixtures/search-hits.json', 'docs/real-data-receipt.json']) publicText(await readFile(file, 'utf8'));
+  for (const file of ['scripts/acquire-corpus.ts', 'scripts/corpus-input.ts', 'test/corpus.ts', 'src/tracker-frame.ts', 'src/tracker-review.ts', 'test/fixtures/public-corpus.json', 'test/fixtures/expected-decisions.json', 'test/fixtures/search-hits.json', 'docs/real-data-receipt.json']) publicText(await readFile(file, 'utf8'));
   for (const name of forbidden) { assert.throws(() => publicText(`https://github.com/example/${name}`), /Private repository/); assert.throws(() => publicText(name.toUpperCase()), /Private repository/); publicText(`${name}-tools`); }
   publicText('https://example.org/' + ['users', 'public', 'artifact'].join('/'));
   assert.throws(() => publicText('/' + ['home', 'example', 'file'].join('/')), /Private path/);

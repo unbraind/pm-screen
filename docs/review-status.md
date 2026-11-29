@@ -1,6 +1,6 @@
 # Review and compatibility boundaries
 
-- `pm-screen-independent-review` retains maintainer protocol approval and genuinely independent second-pass public judgments. Current mechanical agreement is not reviewer agreement.
+- `pm-screen-independent-review` retains maintainer protocol approval and genuinely independent second-pass public judgments. The published evidence is available through `reviewTrackerFrame()` and `pm screen corpus-review`. Both the maintainer decision and the independent submission remain outstanding.
 - `pm-screen-sdk-transport` records SDK 2026.11.5's native collection-cursor validation before extension dispatch. The public `PmReadOutputCursorEnvelope` contract has no producer-owned continuation callback. Package `--cursor` and `--budget` are tested compatibility controls; they do not shadow globals or weaken the native contract.
 - `pm-screen-providers` records the directory-only certification boundary. Published `PmClientOptions` accepts `pmRoot`, `cwd`, `author` and `noExtensions`, not arbitrary database/provider injection. Broader backend conformance is tracked upstream in pm-cli issues 1399, 1587 and 1588. The injected client port requires explicit guarantee assertions and must pass real-provider tests before advertising another backend.
 - `pm-screen-later` retains cross-partition deduplicated unions, multi-stage screening, retrieval integrations and explicit future migrations. None is silently included in this release.
