@@ -4,7 +4,8 @@
 
 ### Dependencies
 
-- Bump the pm-toolchain group with 3 updates
+- Bump cross-spawn from 7.0.6 to 7.1.2
+- Bump the pm-toolchain group with 3 updates ([#46](https://github.com/unbraind/pm-screen/pull/46))
 - Bump the dependencies group across 1 directory with 2 updates ([#44](https://github.com/unbraind/pm-screen/pull/44))
 - Bump the pm-toolchain group with 3 updates ([#43](https://github.com/unbraind/pm-screen/pull/43))
 
