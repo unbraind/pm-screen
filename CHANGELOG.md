@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.7 - 2026-12-07
+
+### Dependencies
+
+- Bump the dependencies group with 3 updates ([#58](https://github.com/unbraind/pm-screen/pull/58))
+
 ## 2026.12.5 - 2026-12-05
 
 ### Dependencies
