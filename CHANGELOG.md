@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2026.12.11 - 2026-12-11
 
 ### Dependencies
 
-- Bump the pm-toolchain group across 1 directory with 3 updates
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#57](https://github.com/unbraind/pm-screen/pull/57))
 
 ## 2026.12.7 - 2026-12-07
 
