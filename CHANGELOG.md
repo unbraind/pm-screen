@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-screen-96za](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-96za.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 ### Dependencies
