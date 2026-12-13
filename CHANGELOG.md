@@ -46,7 +46,7 @@
 
 - Bump @unbrained/pm-cli from 2026.11.28 to 2026.11.29 in the pm-toolchain group ([#49](https://github.com/unbraind/pm-screen/pull/49))
 
-## 2026.11.30 - 2026-12-02
+## 2026.11.30 - 2026-11-30
 
 ### Dependencies
 
@@ -103,16 +103,20 @@ No changes.
 - Durable evidence screening first release ([pm-screen-delivery](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/epics/pm-screen-delivery.toon))
 - Preserve required checks while splitting quick PR and full deep CI ([pm-screen-31bz](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-31bz.toon))
 
-### Dependencies
+## 2026.11.6 - 2026-11-06
 
-- Bump @unbrained/pm-cli ([#18](https://github.com/unbraind/pm-screen/pull/18))
-- Bump eslint ([#19](https://github.com/unbraind/pm-screen/pull/19))
-- Bump the dependencies group with 2 updates ([#17](https://github.com/unbraind/pm-screen/pull/17))
-- Bump the pm-toolchain group with 2 updates ([#16](https://github.com/unbraind/pm-screen/pull/16))
-- Bump the pm-toolchain group with 2 updates ([#10](https://github.com/unbraind/pm-screen/pull/10))
-- Bump @unbrained/pm-cli ([#9](https://github.com/unbraind/pm-screen/pull/9))
-- Bump @unbrained/pm-cli ([#7](https://github.com/unbraind/pm-screen/pull/7))
-- Bump jscpd ([#8](https://github.com/unbraind/pm-screen/pull/8))
-- Bump the pm-toolchain group across 1 directory with 3 updates ([#6](https://github.com/unbraind/pm-screen/pull/6))
-- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#3](https://github.com/unbraind/pm-screen/pull/3))
-- Bump the codeql-action group across 1 directory with 2 updates ([#2](https://github.com/unbraind/pm-screen/pull/2))
+### Added
+
+- Frozen protocol and exact eligibility accounting ([pm-screen-protocol](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/features/pm-screen-protocol.toon))
+- Native concurrent screening workflow and bounded CLI SDK ([pm-screen-workflow](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/features/pm-screen-workflow.toon))
+- Public corpus proof and release certification ([pm-screen-evidence](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/features/pm-screen-evidence.toon))
+
+### Fixed
+
+- Refuse sparse arrays of any length, and dense arrays past the aggregate node budget, before schema validation ([pm-screen-buon](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-buon.toon))
+
+### Other
+
+- Close delivered items and return idle in-progress items to open (2026-11-14 sweep) ([pm-screen-sweep-1114](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-sweep-1114.toon))
+- Keep required CI check names stable under exact Node pins ([pm-screen-31bz](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-31bz.toon))
+- Durable evidence screening first release ([pm-screen-delivery](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/epics/pm-screen-delivery.toon))
