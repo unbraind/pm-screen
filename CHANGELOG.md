@@ -6,6 +6,10 @@
 
 - Clear the moderate glob advisories in the development dependency graph ([pm-screen-96za](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-96za.toon))
 
+### Other
+
+- Restore the first npm release tag and changelog section ([pm-screen-first-release-tag-1213](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-first-release-tag-1213.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 ### Dependencies
