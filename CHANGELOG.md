@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Restore published changelog corrections ([pm-screen-restore-published-sections-1214](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-restore-published-sections-1214.toon))
+
 ## 2026.12.14 - 2026-12-14
 
 No changes.
