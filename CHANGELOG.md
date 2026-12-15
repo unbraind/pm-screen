@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2026.12.15 - 2026-12-14
 
 ### Other
 
 - Restore published changelog corrections ([pm-screen-restore-published-sections-1214](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-restore-published-sections-1214.toon))
+
+### Dependencies
+
+- Bump the dependencies group with 3 updates ([#75](https://github.com/unbraind/pm-screen/pull/75))
 
 ## 2026.12.14 - 2026-12-14
 
