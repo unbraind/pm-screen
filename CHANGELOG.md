@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.16 - 2026-12-16
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#78](https://github.com/unbraind/pm-screen/pull/78))
+- Bump eslint ([#79](https://github.com/unbraind/pm-screen/pull/79))
+
 ## 2026.12.15 - 2026-12-15
 
 ### Other
