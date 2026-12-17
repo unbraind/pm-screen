@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repository": "unbraind/pm-screen",
-  "baseSha": "13b42c78627f43fce686e3bed7cc1e67aeca41be",
-  "version": "2026.12.16",
-  "runId": 49693374220,
+  "baseSha": "0cea54851d40a02892e066f5963bdcd8e9ce10af",
+  "version": "2026.12.17",
+  "runId": 49989488562,
   "runAttempt": 1,
   "configDigest": "d5ef3b203a57a1e0d70a698c27192e5ea14f00fe608847bff51c9d23a3d56978"
 }
