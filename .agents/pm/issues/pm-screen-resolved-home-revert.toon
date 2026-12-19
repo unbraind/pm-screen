@@ -2,12 +2,17 @@ id: pm-screen-resolved-home-revert
 title: Make the resolved-home revert proof independent of the host
 description: Daily Release run 50479043100 stopped because the resolved-home mutation passed its regression test.
 type: Issue
-status: open
+status: closed
 priority: 1
 tags[2]: release,testing
 created_at: "2026-12-19T11:57:41.981Z"
-updated_at: "2026-12-19T12:23:34.533Z"
+updated_at: "2026-12-19T13:15:58.618Z"
+closed_at: "2026-12-19T13:15:58.608Z"
+completed_at: "2026-12-19T12:36:29.000Z"
 author: codex-agent
+resolution: Implemented and merged in #89 (8436dfd).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #89 as 8436dfd; checks successful at head fa6aa04: CodeQL, codeql, test (22), test (26)."
 comments[6]{created_at,author,text}:
   "2026-12-19T11:57:54.197Z",codex-agent,"The failed release ran Node 22.19.0 and reported one passing test under the resolved-home mutation. A direct unbuilt Node 24.19.0 test fails to import dist/src/privacy.js. Reproduce through npm run test:revert and isolate the fixture input before changing the test."
   "2026-12-19T11:58:42.182Z",codex-agent,"pm-ops 2026.12.15 release verification sets TMPDIR, TMP and TEMP to scratch beneath RUNNER_TEMP. When that scratch path starts with a generic private directory prefix, the old alias and target are both refused even without resolved home matching. Running the installed release adapter with Node 22.19.0 and equivalent scratch placement to reproduce the survivor."
@@ -23,4 +28,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope,note}:
   ARCHITECTURE.md,project,Shared path privacy policy
   docs/ci-tiers.md,project,Release and privacy verification contract
+close_reason: "Delivered by #89 \"Make the resolved-home revert proof independent of the host\" (merged as 8436dfd). Checks successful at the PR head fa6aa04: CodeQL, codeql, test (22), test (26)."
 body: ""
