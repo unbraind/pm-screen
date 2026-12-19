@@ -1,0 +1,15 @@
+id: pm-screen-retire-redundant-changelog-override
+title: Retire the redundant published changelog override
+description: Changelog generation and verification pass but warn that the 2026.11.19 published section now matches v2026.12.12. Verify the published history and remove the redundant override in a separate change.
+type: Chore
+status: open
+priority: 3
+tags[1]: changelog
+created_at: "2026-12-19T12:24:19.081Z"
+updated_at: "2026-12-19T12:24:22.244Z"
+author: codex-agent
+files[1]{path,scope,note}:
+  package.json,project,Published section override
+docs[1]{path,scope,note}:
+  CHANGELOG.md,project,Generated release history
+body: ""
