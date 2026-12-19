@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#87](https://github.com/unbraind/pm-screen/pull/87))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#86](https://github.com/unbraind/pm-screen/pull/86))
+- Bump the dependencies group with 2 updates ([#88](https://github.com/unbraind/pm-screen/pull/88))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#85](https://github.com/unbraind/pm-screen/pull/85))
+
 ## 2026.12.18 - 2026-12-18
 
 ### Dependencies

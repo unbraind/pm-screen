@@ -1,7 +1,7 @@
 import { testTime } from './support/depth.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, symlinkSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { npmEnvironment, testEnvironment } from '../scripts/environment.ts';
 import { tmpdir, homedir } from 'node:os';
@@ -31,11 +31,44 @@ test('shared private path policy preserves relative evidence and classifies punc
 
 test('home resolution covers symlink targets and unavailable directories without reading home contents', () => {
   const root = mkdtempSync(join(tmpdir(), 'screen-home-'));
-  try { const target = join(root, 'target'); mkdirSync(target); const alias = join(root, 'alias'); symlinkSync(target, alias, 'dir'); assert.equal(resolvedHome(alias), target);
-    const code = `import assert from 'node:assert/strict'; import {guardSubmitted} from ${JSON.stringify(new URL('../dist/src/privacy.js', import.meta.url).href)}; for (const path of ${JSON.stringify([alias, target])}) for (const dots of ['', '...']) assert.throws(() => guardSubmitted(path + dots), /Private paths/);`;
-    const run = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...testEnvironment(npmEnvironment(process.env)), HOME: alias }, encoding: 'utf8', timeout: testTime(30000) });
-    assert.equal(run.status, 0, 'Resolved home paths must classify as private: ' + run.stderr);
-    const missing = join(root, 'missing'); assert.equal(resolvedHome(missing), missing); } finally { rmSync(root, { recursive: true, force: true }); }
+  try {
+    const target = join(realpathSync(root), 'target');
+    const alias = join(root, 'alias');
+    mkdirSync(target);
+    symlinkSync(target, alias, 'junction');
+    assert.equal(resolvedHome(alias), target);
+    const missing = join(root, 'missing');
+    assert.equal(resolvedHome(missing), missing);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+
+  // Keep the classification inputs outside the generic private prefixes on every host.
+  const alias = '/screen-home-fixture/alias';
+  const target = '/screen-home-fixture/target';
+  const preload = `
+    import fs from 'node:fs';
+    import os from 'node:os';
+    import { syncBuiltinESMExports } from 'node:module';
+    import { mock } from 'node:test';
+    const realpath = fs.realpathSync;
+    mock.method(os, 'homedir', () => ${JSON.stringify(alias)});
+    mock.method(fs, 'realpathSync', (path, ...args) =>
+      path === ${JSON.stringify(alias)} ? ${JSON.stringify(target)} : realpath(path, ...args));
+    syncBuiltinESMExports();
+  `;
+  const code = `
+    import assert from 'node:assert/strict';
+    import { guardSubmitted } from ${JSON.stringify(new URL('../dist/src/privacy.js', import.meta.url).href)};
+    for (const dots of ['', '...']) {
+      assert.throws(() => guardSubmitted(${JSON.stringify(alias)} + dots), /Private paths/);
+      assert.throws(() => guardSubmitted(${JSON.stringify(target)} + dots), /Private paths/,
+        'Resolved home paths must classify as private');
+    }
+  `;
+  const run = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(preload), '--input-type=module', '-e', code], {
+    env: testEnvironment(npmEnvironment(process.env)), encoding: 'utf8', timeout: testTime(30000),
+  });
+  assert.ifError(run.error);
+  assert.equal(run.status, 0, run.stderr);
 });
 
 test('submission scanning bounds distinct text and caches fully checked repeated strings', () => {

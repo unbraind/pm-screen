@@ -1,0 +1,26 @@
+id: pm-screen-resolved-home-revert
+title: Make the resolved-home revert proof independent of the host
+description: Daily Release run 50479043100 stopped because the resolved-home mutation passed its regression test.
+type: Issue
+status: open
+priority: 1
+tags[2]: release,testing
+created_at: "2026-12-19T11:57:41.981Z"
+updated_at: "2026-12-19T12:23:34.533Z"
+author: codex-agent
+comments[6]{created_at,author,text}:
+  "2026-12-19T11:57:54.197Z",codex-agent,"The failed release ran Node 22.19.0 and reported one passing test under the resolved-home mutation. A direct unbuilt Node 24.19.0 test fails to import dist/src/privacy.js. Reproduce through npm run test:revert and isolate the fixture input before changing the test."
+  "2026-12-19T11:58:42.182Z",codex-agent,"pm-ops 2026.12.15 release verification sets TMPDIR, TMP and TEMP to scratch beneath RUNNER_TEMP. When that scratch path starts with a generic private directory prefix, the old alias and target are both refused even without resolved home matching. Running the installed release adapter with Node 22.19.0 and equivalent scratch placement to reproduce the survivor."
+  "2026-12-19T12:01:03.959Z",codex-agent,"Controlled reproduction held the checkout, mutation and dependency set fixed. On both Node 22.19.0 and 24.19.0, the mutation yielded one pass with a private temp prefix and the expected missing-exception failure with a generic prefix. Isolate classification with synthetic home paths and keep real symlink and unavailable-directory checks separate from classification."
+  "2026-12-19T12:03:25.258Z",codex-agent,"The fixed fixture passes, rejects the authored mutation with the intended missing-exception assertion, and passes after restoration for generic, private-prefixed and symlinked temp roots on Node 24.19.0. The linked targeted suite passed all 9 tests on Node 22.19.0. The fixture retains real symlink and unavailable-directory checks."
+  "2026-12-19T12:08:41.923Z",codex-agent,"Reproduced the release failure locally with the installed pm-ops 2026.12.15 verifyReleaseScripts adapter, Node 22.19.0, and a private-prefixed RUNNER_TEMP. The unmodified npm run test:revert completed all 10 original behavioral reverts and the first 22 review reverts, then printed one passing test and failed the gate at resolved-home with Expected test assertion failure in src/privacy.ts."
+  "2026-12-19T12:23:31.406Z",codex-agent,"Final Node 22.19.0 gates passed: npm run typecheck, npm run lint, the 9 linked targeted tests, and npm run test:revert under a private-prefixed temp root. The revert proof covered 8 original baseline tests and 10 mutations, plus 33 review baseline tests and 32 mutations. The resolved-home mutation failed by the target-path assertion and the restored test passed."
+files[2]{path,scope,note}:
+  test/privacy-policy.test.ts,project,Home resolution regression fixture
+  test/review-revert.acceptance.ts,project,Existing resolved-home mutation and failure oracle
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/privacy-policy.test.ts test/corpus-privacy.test.ts test/corpus-input.test.ts test/revert-harness.test.ts,project,codex-agent,"2026-12-19T12:01:14.351Z",local_mutation,fix/resolved-home-revert-proof-1219
+docs[2]{path,scope,note}:
+  ARCHITECTURE.md,project,Shared path privacy policy
+  docs/ci-tiers.md,project,Release and privacy verification contract
+body: ""
