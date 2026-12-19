@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Make the resolved-home revert proof independent of the host ([pm-screen-resolved-home-revert](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-resolved-home-revert.toon))
+
 ## 2026.12.19 - 2026-12-19
 
 ### Dependencies
