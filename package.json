@@ -159,10 +159,5 @@
     "test-exclude": {
       "glob": "14.0.9"
     }
-  },
-  "pmChangelog": {
-    "publishedSectionOverrides": {
-      "2026.11.19": "v2026.12.12"
-    }
   }
 }
