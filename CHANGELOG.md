@@ -6,6 +6,10 @@
 
 - Make the resolved-home revert proof independent of the host ([pm-screen-resolved-home-revert](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-resolved-home-revert.toon))
 
+### Other
+
+- Retire the redundant published changelog override ([pm-screen-retire-redundant-changelog-override](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-retire-redundant-changelog-override.toon))
+
 ## 2026.12.19 - 2026-12-19
 
 ### Dependencies
