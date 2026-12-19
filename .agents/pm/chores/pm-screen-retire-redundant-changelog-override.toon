@@ -6,9 +6,7 @@ status: in_progress
 priority: 3
 tags[1]: changelog
 created_at: "2026-12-19T12:24:19.081Z"
-updated_at: "2026-12-19T18:59:45.394Z"
-assignee: pi-glm
-claim_principal: pi-glm
+updated_at: "2026-12-19T19:00:26.065Z"
 author: codex-agent
 comments[4]{created_at,author,text}:
   "2026-12-19T18:57:36.120Z",pi-glm,"Before state: CHANGELOG.md sha256 4633a696028348d09b0f6da03ef4e48538c0491f8fb84246ceb7f04370910b90. npm run changelog:check passes but warns: 'Redundant published section override for 2026.11.19: the newest published copy equals v2026.12.12. Remove the entry from pmChangelog.publishedSectionOverrides.' Drift classification: pending_only."
