@@ -81,6 +81,8 @@ jobs:
 
       - name: Documentation and tracker gates
         if: steps.changes.outputs.code != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ./node_modules/.bin/pm merge install
           ./node_modules/.bin/pm health --strict-exit
@@ -93,10 +95,14 @@ jobs:
 
       - name: Engines floor build and tests
         if: steps.changes.outputs.code == 'true' && matrix.major == 22
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm test
 
       - name: Quick npm release gate
         if: steps.changes.outputs.code == 'true' && matrix.major == 26
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
 
       # test:install already proves packed npm/Bun installs and npx/bunx CLI paths.

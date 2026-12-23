@@ -62,11 +62,15 @@ jobs:
 
       - name: Full Node release gate through npm
         if: matrix.package-manager == 'npm'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
 
       # Bun launches the scripts; their explicit node commands run tests/coverage on Node.
       - name: Full Node release gate through Bun launcher
         if: matrix.package-manager == 'bun'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bun run release:check
 
       - name: Bun package graph smoke
