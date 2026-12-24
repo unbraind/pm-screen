@@ -2,13 +2,20 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, cpSync, symlinkSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { spawnSync } from 'node:child_process';
-import { proveMutation, passingCount } from './revert-harness.ts';
+import { boundedNode, proveMutation, passingCount } from './revert-harness.ts';
 import { npmEnvironment, testEnvironment } from '../scripts/environment.ts';
 const root = mkdtempSync(join(tmpdir(), 'screen-review-revert-'));
 const env = testEnvironment(npmEnvironment(process.env)); const receipts = [];
 /** Execute each proof with bounded workers in the disposable copy, never the reviewed checkout. */
-function execute(args: string[]) { return spawnSync(process.execPath, args, { cwd: root, env, encoding: 'utf8', timeout: 300000, maxBuffer: 4 * 1024 * 1024 }); }
+const execute = boundedNode(root, env, 600000);
+/** Starts the real command line for every recorded page, about 200 seconds on a hosted Node 22 runner. */
+const slowest = 'command line pages equal the SDK pages on every recorded frame';
+/** Baseline cohorts with a time limit each. The two filters are complements, so a new test always lands in one of them. */
+const cohorts = [
+  ['edge', 'review', 'corpus-input', 'identity', 'privacy-policy', 'audit', 'corpus-privacy', 'round2', 'revert-harness'].map(name => `test/${name}.test.ts`),
+  ['--test-skip-pattern', slowest, 'test/real-data.test.ts'],
+  ['--test-name-pattern', slowest, 'test/real-data.test.ts'],
+];
 const attribution = "const recorder = KeySchema.safeParse(host.author);\n    insist(recorder.success, 'invalid_input', 'Recorder attribution requires a compatible key', 'Select an author key of 1-96 ASCII letters, digits, underscores, periods, colons or hyphens, starting with a letter or digit; reserved prototype names are forbidden');\n    const state = structuredClone(snapshot.state); const result = apply(state, normalized, parse(KeySchema, recorder.data));";
 const recorded = JSON.parse(readFileSync('docs/real-data-receipt.json', 'utf8')) as { corpus: { candidates: number; all_packet_bytes: number; completeness_receipt: { source_manifest_digest: string } }[]; synthetic_controls: { changed_sources: number } };
 /** Mutate a measured receipt field without baking fixture-specific counts into the proof. */
@@ -53,8 +60,9 @@ try {
   for (const path of ['src', 'scripts', 'test', 'docs', '.github', 'README.md', 'index.ts', 'manifest.json', 'package.json', 'tsconfig.json']) cpSync(path, join(root, path), { recursive: true });
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   assert.equal(execute(['node_modules/typescript/bin/tsc']).status, 0);
-  const baseline = execute(['--test', '--test-concurrency=2', 'test/edge.test.ts', 'test/review.test.ts', 'test/corpus-input.test.ts', 'test/real-data.test.ts', 'test/identity.test.ts', 'test/privacy-policy.test.ts', 'test/audit.test.ts', 'test/corpus-privacy.test.ts', 'test/round2.test.ts', 'test/revert-harness.test.ts']);
-  assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr); const baselinePassed = passingCount(baseline);
+  // Node counts a file as one pass when a name filter matches nothing, so a renamed test must fail here.
+  assert.ok(readFileSync('test/real-data.test.ts', 'utf8').includes(`test('${slowest}'`), 'The slowest baseline test must keep its name');
+  const baselinePassed = cohorts.reduce((sum, cohort) => sum + passingCount(execute(['--test', '--test-concurrency=2', ...cohort])), 0);
   for (const mutation of mutations) {
     proveMutation(root, mutation.file, mutation.from, mutation.to, ['--test', '--test-concurrency=2', '--test-name-pattern', mutation.pattern, mutation.test], execute, mutation.failure);
     receipts.push({ mutation: mutation.name, regression_failed: true });

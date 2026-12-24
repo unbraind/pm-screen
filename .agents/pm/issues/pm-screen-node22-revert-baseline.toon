@@ -1,0 +1,29 @@
+id: pm-screen-node22-revert-baseline
+title: Finish the review revert proof on Node 22 runners
+description: Both Node 22 release jobs stopped because ten baseline test files shared one 300 second limit. The command line parity test starts a process per recorded page and did not finish. The assertion hid the cause.
+type: Issue
+status: closed
+priority: 1
+tags[3]: "gh:unbraind/pm-screen#105",release,testing
+created_at: "2026-12-24T05:55:29.974Z"
+updated_at: "2026-12-24T06:23:47.723Z"
+deadline: "2026-12-24T00:00:00.000Z"
+closed_at: "2026-12-24T06:23:47.708Z"
+completed_at: "2026-12-24T06:23:47.708Z"
+author: claude-orchestrator
+estimated_minutes: 60
+acceptance_criteria: "Every baseline test still runs, each cohort within its own limit; an unfinished child reports its error code, signal and elapsed time; npm and Bun deep jobs pass on Node 22 and 26 on one revision."
+resolution: "Baseline split into complementary cohorts; boundedNode reports code, signal and elapsed time"
+expected_result: The proof finishes on Node 22 and names the cause if a child does not
+actual_result: The complete proof passes on Node 22.19.0
+comments[1]{created_at,author,text}:
+  "2026-12-24T06:23:44.799Z",claude-orchestrator,"npm run test:revert passes completely on Node 22.19.0: 35 baseline tests, 32 defects detected, all restored tests passed, about 25 minutes on a loaded host. A name filter that matches nothing still counts the file as one pass, so the proof checks that the slowest test keeps its name."
+files[4]{path,scope}:
+  test/revert-harness.test.ts,project
+  test/revert-harness.ts,project
+  test/revert.acceptance.ts,project
+  test/review-revert.acceptance.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/revert-harness.test.ts,project,claude-orchestrator,"2026-12-24T05:55:42.883Z",local_mutation,fix/node22-revert-baseline
+close_reason: "Fixed the review revert proof on Node 22 runners: three bounded cohorts and a clear report when a child does not finish"
+body: ""
