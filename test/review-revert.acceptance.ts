@@ -42,7 +42,7 @@ const mutations = [
   { name: 'portable-path', file: 'scripts/consumer-tools.ts', from: "path.split(windows ? ';' : delimiter)", to: "path.split(delimiter)", test: 'test/audit.test.ts', pattern: 'linked consumer commands', failure: /Required consumer tool unavailable/ },
   { name: 'sdk-initialization', file: 'README.md', from: "await native.init('screening'", to: "await native.open('screening'", test: 'test/audit.test.ts', pattern: 'every CI and release runtime', failure: /SDK example must initialize a new tracker/ },
   // These three fault injections prove the new test assertions catch the advertised regressions.
-  { name: 'resume-byte-oracle', file: 'test/corpus.ts', from: "const output = wire(fitEnvelope(host, envelope(packet)), 'toon');", to: "const output = wire(fitEnvelope(host, envelope(packet)), 'toon').padEnd(6401, ' ');", test: 'test/real-data.test.ts', pattern: 'frozen public', failure: /Resume packet exceeds/ },
+  { name: 'resume-byte-oracle', file: 'test/corpus.ts', from: 'const text = wire(page, format);', to: "const text = wire(page, format).padEnd(6401, ' ');", test: 'test/real-data.test.ts', pattern: 'frozen public', failure: /Resume packet exceeds/ },
   { name: 'freshness-state-oracle', file: 'src/api.ts', from: "  return bounded(host, { owner_id: owner.id, revision: owner.revision, protocol_digest:", to: "  await host.client.update(owner.id, { field: [`screen_state=${canonical({ ...owner.state, assessments: [] })}`] });\n  return bounded(host, { owner_id: owner.id, revision: owner.revision, protocol_digest:", test: 'test/real-data.test.ts', pattern: 'five aliases', failure: /Freshness inspection must preserve/ },
   { name: 'receipt-count-oracle', file: 'docs/real-data-receipt.json', from: fieldValue('candidates', first.candidates), to: fieldValue('candidates', first.candidates + 1), test: 'test/real-data.test.ts', pattern: 'frozen public', failure: /Committed public receipt must match/ },
   { name: 'receipt-bytes-oracle', file: 'docs/real-data-receipt.json', from: fieldValue('all_packet_bytes', first.all_packet_bytes), to: fieldValue('all_packet_bytes', first.all_packet_bytes + 1), test: 'test/real-data.test.ts', pattern: 'frozen public', failure: /Committed public receipt must match/ },
@@ -50,7 +50,7 @@ const mutations = [
   { name: 'synthetic-receipt-oracle', file: 'docs/real-data-receipt.json', from: fieldValue('changed_sources', recorded.synthetic_controls.changed_sources), to: fieldValue('changed_sources', recorded.synthetic_controls.changed_sources + 1), test: 'test/real-data.test.ts', pattern: 'five aliases', failure: /Committed synthetic receipt must match/ },
 ];
 try {
-  for (const path of ['src', 'scripts', 'test', 'docs', '.github', 'README.md', 'index.ts', 'package.json', 'tsconfig.json']) cpSync(path, join(root, path), { recursive: true });
+  for (const path of ['src', 'scripts', 'test', 'docs', '.github', 'README.md', 'index.ts', 'manifest.json', 'package.json', 'tsconfig.json']) cpSync(path, join(root, path), { recursive: true });
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   assert.equal(execute(['node_modules/typescript/bin/tsc']).status, 0);
   const baseline = execute(['--test', '--test-concurrency=2', 'test/edge.test.ts', 'test/review.test.ts', 'test/corpus-input.test.ts', 'test/real-data.test.ts', 'test/identity.test.ts', 'test/privacy-policy.test.ts', 'test/audit.test.ts', 'test/corpus-privacy.test.ts', 'test/round2.test.ts', 'test/revert-harness.test.ts']);

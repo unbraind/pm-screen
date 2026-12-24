@@ -6,10 +6,12 @@ status: open
 priority: 2
 tags[1]: sdk-gap
 created_at: "2026-11-06T19:12:11.277Z"
-updated_at: "2026-11-06T19:48:21.938Z"
+updated_at: "2026-12-24T00:14:37.893Z"
 author: codex-agent
 acceptance_criteria: Published SDK exposes producer continuation and preserves whole mutation-result budgets; repeat packed Node and native Bun parity without fallback flags
 parent: pm-screen-later
+comments[1]{created_at,author,text}:
+  "2026-12-24T00:14:37.892Z",codex-sol,"Compact packet verification on pm-cli 2026.12.15 confirms the SDK query cursor works through package --cursor. Passing a package cursor to native --output-cursor still refuses before extension dispatch. For 60 pending rows with 160 four-byte characters per label, screen packet --compact --limit 60 --budget 100000 also reaches native outer projection. Native --output-budget unbounded accepts the package-fit result below 32 KiB. This extends the existing producer-transport evidence with a bounded read example."
 docs[1]{path,scope}:
   docs/review-status.md,project
 body: ""

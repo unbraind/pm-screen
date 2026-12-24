@@ -24,17 +24,70 @@ One implementing recorder prepared the public judgments. No second independent r
 
 The synthetic controls are separate: five exact aliases, ten unavailable-source candidates, three criterion disagreements and one changed source. Counts remain 15 imported = 10 canonical + 5 aliases. Before disagreement, all ten canonical candidates are uncertain and none excluded. After disagreement, seven are uncertain and three conflict. A changed-source adapter yields changed freshness without rewriting historical decisions.
 
-## Bytes and resume
+## Full streams
 
-| Frame | Raw bytes | Packet bytes (all pages) | Raw estimated tokens | Packet estimated tokens | Pages | Largest page tokens |
+The v1 baseline was reproduced at main commit `4d584f495363b31532752fad83abcf93cb449640`. All pages use the default 1,600-token budget. Each cell reports complete UTF-8 bytes followed by estimated tokens, calculated as `ceil(bytes / 4)` for the whole stream. The totals include every envelope, fit and omission receipt, protocol, cursor and newline. Compact CLI output is checked byte for byte against the fitted SDK renderings.
+
+| Frame | Encoding | Raw bytes / tokens | v1 bytes / tokens | v2 bytes / tokens | v1 → v2 pages |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Open issues | JSON | 7,459 / 1,865 | 15,432 / 3,858 | 3,728 / 932 | 3 → 1 |
+| Open issues | TOON | 7,459 / 1,865 | 16,992 / 4,248 | 3,708 / 927 | 3 → 1 |
+| Tracker items | JSON | 414,644 / 103,661 | 368,045 / 92,012 | 54,813 / 13,704 | 80 → 9 |
+| Tracker items | TOON | 414,644 / 103,661 | 391,811 / 97,953 | 55,988 / 13,997 | 80 → 9 |
+| Search hits | JSON | 6,555 / 1,639 | 5,422 / 1,356 | 2,808 / 702 | 1 → 1 |
+| Search hits | TOON | 6,555 / 1,639 | 6,066 / 1,517 | 2,731 / 683 | 1 → 1 |
+
+### Where v1 spends its bytes
+
+Each group is the incremental wire size after adding its fields to the preceding groups, summed over all pages. Envelope includes the outer and inner owner/revision fields. Source identity includes the candidate entry, label and source pin. The decisions group includes criterion reasons, evidence references, and the non-digest audit payload. Digests are the report and assessment pins added after receipts.
+
+| Field group | Issues JSON | Issues TOON | Tracker JSON | Tracker TOON | Search JSON | Search TOON |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Open issues | 7,459 | 16,992 | 1,865 | 4,248 | 3 | 1,587 |
-| Tracker items | 414,644 | 391,811 | 103,661 | 97,953 | 80 | 1,251 |
-| Search hits | 6,555 | 6,066 | 1,639 | 1,517 | 1 | 1,517 |
+| Envelope | 1,653 | 1,581 | 44,400 | 42,480 | 549 | 525 |
+| Protocol, question and scope | 1,905 | 1,794 | 52,960 | 50,000 | 664 | 629 |
+| Source identity and labels | 1,727 | 1,385 | 34,176 | 31,480 | 745 | 587 |
+| Decisions, criterion reasons and audit payload | 4,406 | 6,124 | 81,875 | 106,413 | 1,791 | 2,500 |
+| Fit and accounting receipts | 2,541 | 2,742 | 71,200 | 75,120 | 812 | 897 |
+| Digests | 2,067 | 2,229 | 41,520 | 44,400 | 774 | 837 |
+| Continuation | 1,133 | 1,137 | 41,914 | 41,918 | 87 | 91 |
+| Total | 15,432 | 16,992 | 368,045 | 391,811 | 5,422 | 6,066 |
 
-`docs/real-data-receipt.json` records exact final envelopes, pages, tokens and ten resume questions. Estimates are ceil(UTF-8 bytes/4), not actual model-token usage. The full packet stream includes repeated population receipts and source witnesses; small corpora can cost more than their raw inputs. This is reported rather than presented as universal compression.
+### Cold resume
 
-Ten resume questions ask for a named candidate's disposition and exact recorded reason together with the complete population counts. Each answer is checked against the frozen notes and independent expected decisions, and each packet obeys the default 1600-token ceiling. The baseline rereads the same complete raw candidate frame plus screening notes for each question; the packet restores the answer and exact counts directly. This is a cold-resume comparison, not a claim against a cached manual index, a live-agent efficiency measurement or a provider token benchmark.
+Each question asks for one candidate's decision, criterion reasons and the full population counts. The cold baseline rereads the entire raw frame plus its screening notes for each question. The ten tracker questions are the original resume set. The five issues and two search hits are each queried once to extend the comparison to those frames. The decoder compares the restored decisions, full criterion reasons and counts with the v1 answers.
+
+| Frame | Questions | Encoding | Reread bytes / tokens | v1 bytes / tokens | v2 bytes / tokens |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Open issues | 5 | JSON | 40,300 / 10,075 | 19,341 / 4,836 | 11,618 / 2,905 |
+| Open issues | 5 | TOON | 40,300 / 10,075 | 20,951 / 5,238 | 11,098 / 2,775 |
+| Tracker items | 10 | JSON | 4,265,430 / 1,066,358 | 40,804 / 10,201 | 24,671 / 6,168 |
+| Tracker items | 10 | TOON | 4,265,430 / 1,066,358 | 43,812 / 10,953 | 23,707 / 5,927 |
+| Search hits | 2 | JSON | 13,670 / 3,418 | 7,807 / 1,952 | 4,793 / 1,199 |
+| Search hits | 2 | TOON | 13,670 / 3,418 | 8,492 / 2,123 | 4,591 / 1,148 |
+
+## Compact page layout
+
+- Each v2 page identifies the owner, revision, full protocol, protocol/population/source manifest digests, frozen scope and source and review qualifications. All pages carry full population disposition counts. Aliases equal `imported - canonical`. Accounted-for candidates equal `canonical`, which equals the sum of the five dispositions. Screening is complete when pending, uncertain and conflict are all zero. Primary reasons count once per excluded candidate. Counts across all witnessed exclusion reasons can overlap.
+- Canonical rows give the decision, the label, and the original source descriptor. The entry ID equals `candidate` when `entry_id` is absent. The first `exclusion_reasons` entry supplies the primary reason. Absent reason or unknown-criterion lists are empty. Each page declares `judgment_axes: ["reviewer_slots", "criteria", "value", "reason_index"]`. The outer `judgments` list follows `protocol.reviewer_slots`, with `null` for a pending slot. Each reviewer's judgment and `adjudication.judgment` is a flat list of consecutive `[value, reason_index]` pairs in `protocol.criteria` order. An adjudication has no reviewer axis. Each reason index is zero-based into the page's `reasons`. Amendments retain their rationale. Adjudication also carries its rationale and stale status when present.
+- Alias rows follow canonical rows and retain the alias ID, canonical candidate and entry IDs, alias label, exact source, reason and identity evidence references. A candidate query includes that candidate and its aliases. `offset` and `total` count query rows including aliases. `output_complete` is true when the page contains the whole query. Walk `next_cursor` until null with the same mode, candidate and limit. For a full stream, verify that offsets run contiguously from zero to `total` at the same owner revision. `page_digest` is the canonical SHA-256 digest of the page body with `page_digest` and `output_fit` excluded. It provides a corruption check for the received data.
+- The SDK's `output_fit.total_candidates` and `included_indices` refer to the rows offered after the mandatory first row. Use the page's `total` for the query denominator and `rows.length` for the page size.
+- The stream restores decisions and recorded reasons, unresolved identities, source version pointers, aliases and accounting. Source contents, live freshness, reviewer independence, assessment evidence references, recorder/timestamp metadata and adjudication pins require the corresponding source or audit read.
+
+Use the omission receipt's single-candidate command to read the audit vectors.
+
+```sh
+pm screen packet proof-open-issues --candidate pm-beads-192 --budget 8192
+```
+
+For an oversized v1 witness, use the authorized native owner read and select the candidate. Verify `item_hash` against the page revision before using current data for a historical answer. For an older revision, use `pm history <owner> --full --output-limit unbounded --output-budget unbounded --json` to locate the corresponding history version by its `after_hash`, then use `pm get <owner> --at <version>`.
+
+```sh
+pm get proof-open-issues --output-include full --output-budget unbounded --output-limit unbounded --json |
+  jq --arg candidate pm-beads-192 '
+    .item.screen_state |
+    {assessments: [.assessments[] | select(.candidate == $candidate)],
+     adjudications: [.adjudications[] | select(.candidate == $candidate)]}'
+```
 
 Regenerate the recorded numbers with `npm run test:real-data`. Normal release tests regenerate all receipt fields from the frozen public fixtures without network access and compare them with the committed receipt, including counts, byte measurements and digests. Resume packets are independently checked against the 6400-byte default ceiling, and freshness inspection must preserve the stored state and revision. The explicit `node scripts/acquire-corpus.ts` command only prepares an ignored review file; it never changes the submitted judgments automatically. Corpus policy and read-boundary canaries reject private repositories, new unreviewed read roots and credential-shaped content.
 

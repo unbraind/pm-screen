@@ -52,9 +52,14 @@ export function refusalEnvelope(error: ScreeningRefusal): ScreeningEnvelope {
 }
 /** Fit the complete self-inclusive transport using the host's measured serializer receipts. */
 export function fitEnvelope(host: Pick<Host, 'fitOutputEnvelope'>, value: ScreeningEnvelope, budget = 1600) {
-  guardSubmitted(value.warnings); parse(ScreeningEnvelopeSchema, value, true); insist(Number.isSafeInteger(budget) && budget > 0, 'invalid_input', 'Budget must be a positive integer');
+  guardSubmitted(value.warnings); parse(ScreeningEnvelopeSchema, value, true);
+  return fitPacketOutput(host, budget, [], () => value);
+}
+/** Measure both final renderings, including framing and the native omission receipt. */
+export function fitPacketOutput<Row, Result extends Record<string, unknown>>(host: Pick<Host, 'fitOutputEnvelope'>, budget: number, rows: readonly Row[], buildEnvelope: (kept: readonly Row[]) => Result) {
+  insist(Number.isSafeInteger(budget) && budget > 0, 'invalid_input', 'Budget must be a positive integer');
   /** Include framing and the native fitter metadata in both measured formats. */
-  const measure = (tokens: number) => (host.fitOutputEnvelope ?? fitOutputEnvelope)([], { tokenBudget: tokens, buildEnvelope: () => value, renderers: { json: output => wire(output, 'json'), toon: output => wire(output, 'toon') } });
+  const measure = (tokens: number) => (host.fitOutputEnvelope ?? fitOutputEnvelope)(rows, { tokenBudget: tokens, buildEnvelope, renderers: { json: output => wire(output, 'json'), toon: output => wire(output, 'toon') } });
   try {
     const result = measure(Math.min(budget, 8192)); insist(result.renderings.every(row => row.bytes <= 32768), 'output_budget', 'Envelope exceeds the hard ceiling', 'Select one candidate or reduce --limit', { minimum_usable_budget: null }); return result.envelope;
   } catch (error) {

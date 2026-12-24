@@ -2,6 +2,15 @@
   "schema_version": 1,
   "mechanical_agreement": "87/87 explicit submitted vectors and independent ID decisions",
   "reviewer_agreement": "Not measured: no independent second reviewer supplied",
+  "legacy_byte_group_order": [
+    "envelope",
+    "protocol",
+    "source_identity",
+    "decisions_reasons_and_audit_payload",
+    "receipts",
+    "digests",
+    "continuation"
+  ],
   "corpus": [
     {
       "key": "open-issues",
@@ -40,7 +49,90 @@
       "all_packet_estimated_tokens": 4248,
       "pages": 3,
       "largest_page_estimated_tokens": 1587,
-      "independent_review_verified": false
+      "independent_review_verified": false,
+      "full_stream": {
+        "legacy": {
+          "json": {
+            "bytes": 15432,
+            "estimated_tokens": 3858,
+            "pages": 3,
+            "largest_page_estimated_tokens": 1431
+          },
+          "toon": {
+            "bytes": 16992,
+            "estimated_tokens": 4248,
+            "pages": 3,
+            "largest_page_estimated_tokens": 1587
+          }
+        },
+        "compact": {
+          "json": {
+            "bytes": 3728,
+            "estimated_tokens": 932,
+            "pages": 1,
+            "largest_page_estimated_tokens": 932
+          },
+          "toon": {
+            "bytes": 3708,
+            "estimated_tokens": 927,
+            "pages": 1,
+            "largest_page_estimated_tokens": 927
+          }
+        }
+      },
+      "legacy_byte_groups": {
+        "json": [
+          1653,
+          1905,
+          1727,
+          4406,
+          2541,
+          2067,
+          1133
+        ],
+        "toon": [
+          1581,
+          1794,
+          1385,
+          6124,
+          2742,
+          2229,
+          1137
+        ]
+      },
+      "cold_resume": {
+        "questions": 5,
+        "baseline_bytes": 40300,
+        "baseline_estimated_tokens": 10075,
+        "legacy": {
+          "json": {
+            "bytes": 19341,
+            "estimated_tokens": 4836,
+            "pages": 5,
+            "largest_page_estimated_tokens": 981
+          },
+          "toon": {
+            "bytes": 20951,
+            "estimated_tokens": 5238,
+            "pages": 5,
+            "largest_page_estimated_tokens": 1061
+          }
+        },
+        "compact": {
+          "json": {
+            "bytes": 11618,
+            "estimated_tokens": 2905,
+            "pages": 5,
+            "largest_page_estimated_tokens": 599
+          },
+          "toon": {
+            "bytes": 11098,
+            "estimated_tokens": 2775,
+            "pages": 5,
+            "largest_page_estimated_tokens": 573
+          }
+        }
+      }
     },
     {
       "key": "tracker-items",
@@ -100,7 +192,90 @@
       "all_packet_estimated_tokens": 97953,
       "pages": 80,
       "largest_page_estimated_tokens": 1251,
-      "independent_review_verified": false
+      "independent_review_verified": false,
+      "full_stream": {
+        "legacy": {
+          "json": {
+            "bytes": 368045,
+            "estimated_tokens": 92012,
+            "pages": 80,
+            "largest_page_estimated_tokens": 1177
+          },
+          "toon": {
+            "bytes": 391811,
+            "estimated_tokens": 97953,
+            "pages": 80,
+            "largest_page_estimated_tokens": 1251
+          }
+        },
+        "compact": {
+          "json": {
+            "bytes": 54813,
+            "estimated_tokens": 13704,
+            "pages": 9,
+            "largest_page_estimated_tokens": 1562
+          },
+          "toon": {
+            "bytes": 55988,
+            "estimated_tokens": 13997,
+            "pages": 9,
+            "largest_page_estimated_tokens": 1594
+          }
+        }
+      },
+      "legacy_byte_groups": {
+        "json": [
+          44400,
+          52960,
+          34176,
+          81875,
+          71200,
+          41520,
+          41914
+        ],
+        "toon": [
+          42480,
+          50000,
+          31480,
+          106413,
+          75120,
+          44400,
+          41918
+        ]
+      },
+      "cold_resume": {
+        "questions": 10,
+        "baseline_bytes": 4265430,
+        "baseline_estimated_tokens": 1066358,
+        "legacy": {
+          "json": {
+            "bytes": 40804,
+            "estimated_tokens": 10201,
+            "pages": 10,
+            "largest_page_estimated_tokens": 1051
+          },
+          "toon": {
+            "bytes": 43812,
+            "estimated_tokens": 10953,
+            "pages": 10,
+            "largest_page_estimated_tokens": 1126
+          }
+        },
+        "compact": {
+          "json": {
+            "bytes": 24671,
+            "estimated_tokens": 6168,
+            "pages": 10,
+            "largest_page_estimated_tokens": 628
+          },
+          "toon": {
+            "bytes": 23707,
+            "estimated_tokens": 5927,
+            "pages": 10,
+            "largest_page_estimated_tokens": 604
+          }
+        }
+      }
     },
     {
       "key": "search-hits",
@@ -139,7 +314,90 @@
       "all_packet_estimated_tokens": 1517,
       "pages": 1,
       "largest_page_estimated_tokens": 1517,
-      "independent_review_verified": false
+      "independent_review_verified": false,
+      "full_stream": {
+        "legacy": {
+          "json": {
+            "bytes": 5422,
+            "estimated_tokens": 1356,
+            "pages": 1,
+            "largest_page_estimated_tokens": 1356
+          },
+          "toon": {
+            "bytes": 6066,
+            "estimated_tokens": 1517,
+            "pages": 1,
+            "largest_page_estimated_tokens": 1517
+          }
+        },
+        "compact": {
+          "json": {
+            "bytes": 2808,
+            "estimated_tokens": 702,
+            "pages": 1,
+            "largest_page_estimated_tokens": 702
+          },
+          "toon": {
+            "bytes": 2731,
+            "estimated_tokens": 683,
+            "pages": 1,
+            "largest_page_estimated_tokens": 683
+          }
+        }
+      },
+      "legacy_byte_groups": {
+        "json": [
+          549,
+          664,
+          745,
+          1791,
+          812,
+          774,
+          87
+        ],
+        "toon": [
+          525,
+          629,
+          587,
+          2500,
+          897,
+          837,
+          91
+        ]
+      },
+      "cold_resume": {
+        "questions": 2,
+        "baseline_bytes": 13670,
+        "baseline_estimated_tokens": 3418,
+        "legacy": {
+          "json": {
+            "bytes": 7807,
+            "estimated_tokens": 1952,
+            "pages": 2,
+            "largest_page_estimated_tokens": 978
+          },
+          "toon": {
+            "bytes": 8492,
+            "estimated_tokens": 2123,
+            "pages": 2,
+            "largest_page_estimated_tokens": 1064
+          }
+        },
+        "compact": {
+          "json": {
+            "bytes": 4793,
+            "estimated_tokens": 1199,
+            "pages": 2,
+            "largest_page_estimated_tokens": 603
+          },
+          "toon": {
+            "bytes": 4591,
+            "estimated_tokens": 1148,
+            "pages": 2,
+            "largest_page_estimated_tokens": 578
+          }
+        }
+      }
     }
   ],
   "resume_questions": [
