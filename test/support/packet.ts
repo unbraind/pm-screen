@@ -47,7 +47,7 @@ export function decodePage(text: string, format: Format): CompactPacket {
   assert.equal(page.ok, true);
   assert.equal(digest(body), page_digest, 'Page payload digest differs');
   assert.equal(digest(page.protocol), page.protocol_digest, 'Page protocol digest differs');
-  assert.deepEqual(page.judgment_axes, ['reviewer_slots (judgments only)', 'criteria', 'value', 'reason_index'], 'Unknown judgment layout');
+  assert.deepEqual(page.judgment_axes, ['reviewer_slots', 'criteria', 'value', 'reason_index'], 'Unknown judgment layout');
   assert.equal(page.output_complete, page.offset === 0 && page.rows.length === page.total);
   assert.equal(page.next_cursor === null, page.offset + page.rows.length === page.total);
   const maximum = Math.max(...formats.map(encoding => Buffer.byteLength(wire(page, encoding))));
@@ -59,7 +59,7 @@ export function decodePage(text: string, format: Format): CompactPacket {
   assert.ok(maximum <= Math.min(output_fit.token_budget * 4, 32768));
   assert.equal(page.omission_receipt.has_omissions, true);
   assert.equal(page.omission_receipt.omitted_field_group_count, 1);
-  assert.deepEqual(page.omission_receipt.omitted_field_groups, [{ name: 'audit_vectors', restore_with: `pm screen packet ${page.owner_id} --candidate <id> --budget 8192` }]);
+  assert.deepEqual(page.omission_receipt.omitted_field_groups, [{ name: 'audit_rows', restore_with: `pm screen packet ${page.owner_id} --candidate <id> --budget 8192` }]);
   return page;
 }
 
@@ -69,7 +69,7 @@ export function rebuildStream(texts: string[], format: Format) {
   const decisions = [];
   const aliases = [];
   const pages = texts.map(text => decodePage(text, format));
-  const shared = pages.map(({ rows: _rows, page_digest: _hash, output_fit: _fit, reasons: _reasons, labels: _labels,
+  const shared = pages.map(({ rows: _rows, page_digest: _hash, output_fit: _fit, reasons: _reasons,
     next_cursor: _cursor, offset: _offset, output_complete: _complete, ...header }) => header);
   const first = pages[0];
   assert.ok(first, 'Missing first page');
@@ -80,9 +80,7 @@ export function rebuildStream(texts: string[], format: Format) {
     assert.ok(page.rows.length > 0 && page.offset + page.rows.length <= page.total);
     offset += page.rows.length;
     const [reviewerAxis, criterionAxis, ...columns] = page.judgment_axes;
-    const [reviewerKey] = reviewerAxis.split(' ');
-    assert.equal(reviewerKey, 'reviewer_slots');
-    const reviewers = page.protocol[reviewerKey];
+    const reviewers = page.protocol[reviewerAxis];
     const criteria = page.protocol[criterionAxis];
     /** Decode the declared vector axes and explicitly verify every reference. */
     function reasons(judgment: (string | number)[]) {
@@ -100,10 +98,7 @@ export function rebuildStream(texts: string[], format: Format) {
     }
 
     for (const row of page.rows) {
-      const { candidate, label_index, source } = row;
-      assert.ok(Number.isInteger(label_index) && label_index >= 0);
-      const label = page.labels[label_index];
-      assert.equal(typeof label, 'string', 'Missing label');
+      const { candidate, label, source } = row;
       if ('alias' in row) {
         aliases.push({ entry: { entry_id: row.alias, canonical_candidate_id: candidate, label, source_ref: source }, canonical_entry_id: row.canonical_entry_id, reason: row.reason, evidence_refs: row.evidence_refs });
         continue;

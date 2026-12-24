@@ -120,7 +120,7 @@ test('compact cursors refuse stale revisions, changed modes, queries and invalid
 
 test('compact budgets fit complete rows at 1600 tokens and the hard 32 KiB ceiling', async t => {
   const spec = definition(60);
-  for (const entry of spec.population.entries) entry.label = `${entry.entry_id} ${'📄'.repeat(159 - entry.entry_id.length)}`;
+  for (const entry of spec.population.entries) entry.label = '📄'.repeat(160);
   const { root, host, id } = await fixture(t, true, spec);
   const cli = packetCli(root);
   const input = { id, limit: 60, compact: true } as const;

@@ -67,16 +67,16 @@
         },
         "compact": {
           "json": {
-            "bytes": 3727,
+            "bytes": 3728,
             "estimated_tokens": 932,
             "pages": 1,
             "largest_page_estimated_tokens": 932
           },
           "toon": {
-            "bytes": 3711,
-            "estimated_tokens": 928,
+            "bytes": 3708,
+            "estimated_tokens": 927,
             "pages": 1,
-            "largest_page_estimated_tokens": 928
+            "largest_page_estimated_tokens": 927
           }
         }
       },
@@ -120,16 +120,16 @@
         },
         "compact": {
           "json": {
-            "bytes": 11813,
-            "estimated_tokens": 2954,
+            "bytes": 11618,
+            "estimated_tokens": 2905,
             "pages": 5,
-            "largest_page_estimated_tokens": 609
+            "largest_page_estimated_tokens": 599
           },
           "toon": {
-            "bytes": 11293,
-            "estimated_tokens": 2824,
+            "bytes": 11098,
+            "estimated_tokens": 2775,
             "pages": 5,
-            "largest_page_estimated_tokens": 583
+            "largest_page_estimated_tokens": 573
           }
         }
       }
@@ -210,16 +210,16 @@
         },
         "compact": {
           "json": {
-            "bytes": 57914,
-            "estimated_tokens": 14479,
-            "pages": 10,
-            "largest_page_estimated_tokens": 1565
+            "bytes": 54813,
+            "estimated_tokens": 13704,
+            "pages": 9,
+            "largest_page_estimated_tokens": 1562
           },
           "toon": {
-            "bytes": 58966,
-            "estimated_tokens": 14742,
-            "pages": 10,
-            "largest_page_estimated_tokens": 1597
+            "bytes": 55988,
+            "estimated_tokens": 13997,
+            "pages": 9,
+            "largest_page_estimated_tokens": 1594
           }
         }
       },
@@ -263,16 +263,16 @@
         },
         "compact": {
           "json": {
-            "bytes": 25061,
-            "estimated_tokens": 6266,
+            "bytes": 24671,
+            "estimated_tokens": 6168,
             "pages": 10,
-            "largest_page_estimated_tokens": 638
+            "largest_page_estimated_tokens": 628
           },
           "toon": {
-            "bytes": 24097,
-            "estimated_tokens": 6025,
+            "bytes": 23707,
+            "estimated_tokens": 5927,
             "pages": 10,
-            "largest_page_estimated_tokens": 614
+            "largest_page_estimated_tokens": 604
           }
         }
       }
@@ -332,16 +332,16 @@
         },
         "compact": {
           "json": {
-            "bytes": 2855,
-            "estimated_tokens": 714,
+            "bytes": 2808,
+            "estimated_tokens": 702,
             "pages": 1,
-            "largest_page_estimated_tokens": 714
+            "largest_page_estimated_tokens": 702
           },
           "toon": {
-            "bytes": 2778,
-            "estimated_tokens": 695,
+            "bytes": 2731,
+            "estimated_tokens": 683,
             "pages": 1,
-            "largest_page_estimated_tokens": 695
+            "largest_page_estimated_tokens": 683
           }
         }
       },
@@ -385,16 +385,16 @@
         },
         "compact": {
           "json": {
-            "bytes": 4871,
-            "estimated_tokens": 1218,
+            "bytes": 4793,
+            "estimated_tokens": 1199,
             "pages": 2,
-            "largest_page_estimated_tokens": 613
+            "largest_page_estimated_tokens": 603
           },
           "toon": {
-            "bytes": 4669,
-            "estimated_tokens": 1168,
+            "bytes": 4591,
+            "estimated_tokens": 1148,
             "pages": 2,
-            "largest_page_estimated_tokens": 588
+            "largest_page_estimated_tokens": 578
           }
         }
       }

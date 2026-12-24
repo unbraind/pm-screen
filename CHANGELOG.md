@@ -2,12 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+- Make the screening packet compact: decisions and pointers well below raw candidate text ([pm-screen-compact-packet](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/features/pm-screen-compact-packet.toon))
+
 ### Fixed
 
 - Authenticate CI release lookups and continue merged releases from their tag ([pm-screen-ci-token-continuation](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-ci-token-continuation.toon))
 
 ### Dependencies
 
+- Bump pm-changelog ([#103](https://github.com/unbraind/pm-screen/pull/103))
 - Bump the dependencies group across 1 directory with 3 updates ([#100](https://github.com/unbraind/pm-screen/pull/100))
 
 ## 2026.12.23 - 2026-12-23

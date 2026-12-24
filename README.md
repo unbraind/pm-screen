@@ -129,7 +129,7 @@ pm screen packet proof-open-issues --compact --json |
 {
   "schema_version": 2,
   "judgment_axes": [
-    "reviewer_slots (judgments only)",
+    "reviewer_slots",
     "criteria",
     "value",
     "reason_index"
@@ -205,11 +205,11 @@ The frozen evidence covers five open issues from three public repositories, 80 i
 
 | Frame | Raw bytes | v1 JSON | v2 JSON | v1 TOON | v2 TOON |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Open issues (5) | 7,459 | 15,432 | 3,727 | 16,992 | 3,711 |
-| Tracker items (80) | 414,644 | 368,045 | 57,914 | 391,811 | 58,966 |
-| Search hits (2) | 6,555 | 5,422 | 2,855 | 6,066 | 2,778 |
+| Open issues (5) | 7,459 | 15,432 | 3,728 | 16,992 | 3,708 |
+| Tracker items (80) | 414,644 | 368,045 | 54,813 | 391,811 | 55,988 |
+| Search hits (2) | 6,555 | 5,422 | 2,808 | 6,066 | 2,731 |
 
-These are complete UTF-8 output streams at the default budget. The ten tracker cold resumes use 25,061 compact JSON bytes or 24,097 compact TOON bytes, against 4,265,430 bytes for ten full-frame rereads with notes.
+These are complete UTF-8 output streams at the default budget. The ten tracker cold resumes use 24,671 compact JSON bytes or 23,707 compact TOON bytes, against 4,265,430 bytes for ten full-frame rereads with notes.
 
 `npm run release:check` and `bun run release:check` enforce typechecking, lint, zero duplication, export docstrings, exactly 100% statement/branch/function/line coverage over all production sources, production dependency audit, package allowlist, tracker health, identity, changelog, archived-publish attestation, packed consumers and behavioral revert proofs. The seeded model executes 500 operation sequences against real SDK trackers. No SDK mocks or external source services are used by domain tests. Public-corpus acquisition is a separate explicit script with a fixed public-repository allowlist.
 
