@@ -52,7 +52,7 @@ test('compact pages preserve opposed, stale, unresolved and alias records withou
   assert.equal(withoutAlias.output_complete, true);
   for (const format of formats) {
     const restored = rebuildStream(texts[format], format);
-    assert.deepEqual(restored.decisions, comparableFullRows(expected.rows));
+    assert.deepEqual(restored.decisions, comparableFullRows(expected.rows), 'Decoded judgments must match full packet criterion and reviewer identities');
     assert.deepEqual(restored.aliases, [
       { entry: alias, canonical_entry_id: first.entry_id, reason: aliasReasons[0], evidence_refs: aliasEvidence[0] },
       { entry: secondAlias, canonical_entry_id: secondTarget.entry_id, reason: aliasReasons[1], evidence_refs: aliasEvidence[1] },
@@ -69,12 +69,20 @@ test('compact pages preserve opposed, stale, unresolved and alias records withou
     assert.equal(tail.revision, restored.first.revision);
     assert.deepEqual(tail.protocol, restored.first.protocol);
     const modified = structuredClone(restored.first);
-    const [reason] = modified.reason_texts;
-    modified.reason_texts[0] = (reason[0] === 'X' ? 'Y' : 'X') + reason.slice(1);
+    const [reason] = modified.reasons;
+    modified.reasons[0] = (reason[0] === 'X' ? 'Y' : 'X') + reason.slice(1);
     assert.equal(Buffer.byteLength(wire(modified, format)), Buffer.byteLength(texts[format][0]));
     assert.throws(() => rebuildStream([wire(modified, format), ...texts[format].slice(1)], format), /Page payload digest differs/);
     assert.throws(() => rebuildStream([texts[format][0], texts[format][2]], format), /Missing, duplicate or reordered page/);
     assert.throws(() => rebuildStream(texts[format].slice(0, -1), format), /Missing last page/);
+    const { page_digest: _digest, output_fit, ...body } = restored.first;
+    const unknown = { ...body, judgment_axes: [...body.judgment_axes].reverse() };
+    assert.throws(() => decodePage(wire({ ...unknown, page_digest: digest(unknown), output_fit }, format), format), /Unknown judgment layout/);
+    for (const axis of ['criteria', 'reviewer_slots'] as const) {
+      const swapped = structuredClone(body);
+      swapped.protocol[axis].reverse();
+      assert.throws(() => decodePage(wire({ ...swapped, page_digest: digest(swapped), output_fit }, format), format), /Page protocol digest differs/);
+    }
   }
   const audit = await screeningPacket(host, { id, candidate: 'candidate-0' }, { budget: 8192 });
   assert.deepEqual(audit.rows, expected.rows.slice(0, 1));
@@ -112,7 +120,7 @@ test('compact cursors refuse stale revisions, changed modes, queries and invalid
 
 test('compact budgets fit complete rows at 1600 tokens and the hard 32 KiB ceiling', async t => {
   const spec = definition(60);
-  for (const entry of spec.population.entries) entry.label = '📄'.repeat(160);
+  for (const entry of spec.population.entries) entry.label = `${entry.entry_id} ${'📄'.repeat(159 - entry.entry_id.length)}`;
   const { root, host, id } = await fixture(t, true, spec);
   const cli = packetCli(root);
   const input = { id, limit: 60, compact: true } as const;

@@ -30,12 +30,12 @@ The v1 baseline was reproduced at main commit `4d584f495363b31532752fad83abcf93c
 
 | Frame | Encoding | Raw bytes / tokens | v1 bytes / tokens | v2 bytes / tokens | v1 → v2 pages |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Open issues | JSON | 7,459 / 1,865 | 15,432 / 3,858 | 3,718 / 930 | 3 → 1 |
-| Open issues | TOON | 7,459 / 1,865 | 16,992 / 4,248 | 3,702 / 926 | 3 → 1 |
-| Tracker items | JSON | 414,644 / 103,661 | 368,045 / 92,012 | 54,723 / 13,681 | 80 → 9 |
-| Tracker items | TOON | 414,644 / 103,661 | 391,811 / 97,953 | 55,934 / 13,984 | 80 → 9 |
-| Search hits | JSON | 6,555 / 1,639 | 5,422 / 1,356 | 2,798 / 700 | 1 → 1 |
-| Search hits | TOON | 6,555 / 1,639 | 6,066 / 1,517 | 2,725 / 682 | 1 → 1 |
+| Open issues | JSON | 7,459 / 1,865 | 15,432 / 3,858 | 3,727 / 932 | 3 → 1 |
+| Open issues | TOON | 7,459 / 1,865 | 16,992 / 4,248 | 3,711 / 928 | 3 → 1 |
+| Tracker items | JSON | 414,644 / 103,661 | 368,045 / 92,012 | 57,914 / 14,479 | 80 → 10 |
+| Tracker items | TOON | 414,644 / 103,661 | 391,811 / 97,953 | 58,966 / 14,742 | 80 → 10 |
+| Search hits | JSON | 6,555 / 1,639 | 5,422 / 1,356 | 2,855 / 714 | 1 → 1 |
+| Search hits | TOON | 6,555 / 1,639 | 6,066 / 1,517 | 2,778 / 695 | 1 → 1 |
 
 ### Where v1 spends its bytes
 
@@ -58,17 +58,17 @@ Each question asks for one candidate's decision, criterion reasons and the full 
 
 | Frame | Questions | Encoding | Reread bytes / tokens | v1 bytes / tokens | v2 bytes / tokens |
 | --- | ---: | --- | ---: | ---: | ---: |
-| Open issues | 5 | JSON | 40,300 / 10,075 | 19,341 / 4,836 | 11,568 / 2,892 |
-| Open issues | 5 | TOON | 40,300 / 10,075 | 20,951 / 5,238 | 11,068 / 2,767 |
-| Tracker items | 10 | JSON | 4,265,430 / 1,066,358 | 40,804 / 10,201 | 24,571 / 6,143 |
-| Tracker items | 10 | TOON | 4,265,430 / 1,066,358 | 43,812 / 10,953 | 23,647 / 5,912 |
-| Search hits | 2 | JSON | 13,670 / 3,418 | 7,807 / 1,952 | 4,773 / 1,194 |
-| Search hits | 2 | TOON | 13,670 / 3,418 | 8,492 / 2,123 | 4,579 / 1,145 |
+| Open issues | 5 | JSON | 40,300 / 10,075 | 19,341 / 4,836 | 11,813 / 2,954 |
+| Open issues | 5 | TOON | 40,300 / 10,075 | 20,951 / 5,238 | 11,293 / 2,824 |
+| Tracker items | 10 | JSON | 4,265,430 / 1,066,358 | 40,804 / 10,201 | 25,061 / 6,266 |
+| Tracker items | 10 | TOON | 4,265,430 / 1,066,358 | 43,812 / 10,953 | 24,097 / 6,025 |
+| Search hits | 2 | JSON | 13,670 / 3,418 | 7,807 / 1,952 | 4,871 / 1,218 |
+| Search hits | 2 | TOON | 13,670 / 3,418 | 8,492 / 2,123 | 4,669 / 1,168 |
 
 ## Compact page layout
 
 - Each v2 page identifies the owner, revision, full protocol, protocol/population/source manifest digests, frozen scope and source and review qualifications. All pages carry full population disposition counts. Aliases equal `imported - canonical`. Accounted-for candidates equal `canonical`, which equals the sum of the five dispositions. Screening is complete when pending, uncertain and conflict are all zero. Primary reasons count once per excluded candidate. Counts across all witnessed exclusion reasons can overlap.
-- Canonical rows give the decision, label and original source descriptor. The entry ID equals `candidate` when `entry_id` is absent. The first `exclusion_reasons` entry supplies the primary reason. Absent reason or unknown-criterion lists are empty. `judgments` follows `protocol.reviewer_slots`. A null slot is pending for that reviewer. Each slot contains consecutive `[value, reason_index]` pairs in `protocol.criteria` order, flattened into one array. Indices address the exact strings in that page's `reason_texts`. Amendments retain their rationale. Adjudication carries its criterion pairs, rationale and stale status when present.
+- Canonical rows give the decision, a zero-based `label_index` into that page's `labels`, and the original source descriptor. The entry ID equals `candidate` when `entry_id` is absent. The first `exclusion_reasons` entry supplies the primary reason. Absent reason or unknown-criterion lists are empty. Each page declares `judgment_axes: ["reviewer_slots (judgments only)", "criteria", "value", "reason_index"]`. The outer `judgments` list follows `protocol.reviewer_slots`, with `null` for a pending slot. Each reviewer's judgment and `adjudication.judgment` is a flat list of consecutive `[value, reason_index]` pairs in `protocol.criteria` order. Each reason index is zero-based into the page's `reasons`. Amendments retain their rationale. Adjudication also carries its rationale and stale status when present.
 - Alias rows follow canonical rows and retain the alias ID, canonical candidate and entry IDs, alias label, exact source, reason and identity evidence references. A candidate query includes that candidate and its aliases. `offset` and `total` count query rows including aliases. `output_complete` is true when the page contains the whole query. Walk `next_cursor` until null with the same mode, candidate and limit. For a full stream, verify that offsets run contiguously from zero to `total` at the same owner revision. `page_digest` is the canonical SHA-256 digest of the page body with `page_digest` and `output_fit` excluded. It provides a corruption check for the received data.
 - The SDK's `output_fit.total_candidates` and `included_indices` refer to the rows offered after the mandatory first row. Use the page's `total` for the query denominator and `rows.length` for the page size.
 - The stream restores decisions and recorded reasons, unresolved identities, source version pointers, aliases and accounting. Source contents, live freshness, reviewer independence, assessment evidence references, recorder/timestamp metadata and adjudication pins require the corresponding source or audit read.

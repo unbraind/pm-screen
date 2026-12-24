@@ -112,19 +112,32 @@ Bounds: 1..12 criteria, 1 or 2 reviewer slots, 1..128 entries, at most 128 canon
 
 `pm screen packet review --compact` and `screeningPacket(host, { id: 'review', compact: true })` return a fitted `CompactPacket` with `schema_version: 2`. Both modes support pm-cli 2026.11.5. The default v1 command and the SDK's `envelope` and `fitEnvelope` workflow retain their original bytes and exit codes. CLI refusals use the v1 error envelope. Keep `--compact`, `--candidate` if supplied, and the same limit when continuing with `--cursor`. Both versions default to 1,600 tokens and cap pages at 32 KiB. For larger CLI pages, use `--output-budget unbounded` so the host delegates sizing to the package ceiling.
 
-This command projects five fields from the actual frozen open-issues packet.
+This command projects the layout and first criterion reason from the frozen open-issues packet.
 
 ```sh
 pm screen packet proof-open-issues --compact --json |
-  jq '{schema_version, output_complete, candidate: .rows[0].candidate, disposition: .rows[0].disposition, reason: .reason_texts[.rows[0].judgments[0][1]]}'
+  jq '. as $page | {
+    schema_version, judgment_axes, output_complete,
+    candidate: .rows[0].candidate,
+    disposition: .rows[0].disposition,
+    criterion: .protocol[.judgment_axes[1]][0].criterion_id,
+    reason: .reasons[.rows[0].judgments[0][($page.judgment_axes[2:] | index("reason_index"))]]
+  }'
 ```
 
 ```json
 {
   "schema_version": 2,
+  "judgment_axes": [
+    "reviewer_slots (judgments only)",
+    "criteria",
+    "value",
+    "reason_index"
+  ],
   "output_complete": true,
   "candidate": "pm-beads-192",
   "disposition": "excluded",
+  "criterion": "exclude",
   "reason": "The declared exclusion applies to the frozen record."
 }
 ```
@@ -192,11 +205,11 @@ The frozen evidence covers five open issues from three public repositories, 80 i
 
 | Frame | Raw bytes | v1 JSON | v2 JSON | v1 TOON | v2 TOON |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Open issues (5) | 7,459 | 15,432 | 3,718 | 16,992 | 3,702 |
-| Tracker items (80) | 414,644 | 368,045 | 54,723 | 391,811 | 55,934 |
-| Search hits (2) | 6,555 | 5,422 | 2,798 | 6,066 | 2,725 |
+| Open issues (5) | 7,459 | 15,432 | 3,727 | 16,992 | 3,711 |
+| Tracker items (80) | 414,644 | 368,045 | 57,914 | 391,811 | 58,966 |
+| Search hits (2) | 6,555 | 5,422 | 2,855 | 6,066 | 2,778 |
 
-These are complete UTF-8 output streams at the default budget. The ten tracker cold resumes use 24,571 compact JSON bytes or 23,647 compact TOON bytes, against 4,265,430 bytes for ten full-frame rereads with notes.
+These are complete UTF-8 output streams at the default budget. The ten tracker cold resumes use 25,061 compact JSON bytes or 24,097 compact TOON bytes, against 4,265,430 bytes for ten full-frame rereads with notes.
 
 `npm run release:check` and `bun run release:check` enforce typechecking, lint, zero duplication, export docstrings, exactly 100% statement/branch/function/line coverage over all production sources, production dependency audit, package allowlist, tracker health, identity, changelog, archived-publish attestation, packed consumers and behavioral revert proofs. The seeded model executes 500 operation sequences against real SDK trackers. No SDK mocks or external source services are used by domain tests. Public-corpus acquisition is a separate explicit script with a fixed public-repository allowlist.
 

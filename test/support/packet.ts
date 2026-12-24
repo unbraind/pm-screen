@@ -46,7 +46,8 @@ export function decodePage(text: string, format: Format): CompactPacket {
   assert.equal(page.schema_version, 2);
   assert.equal(page.ok, true);
   assert.equal(digest(body), page_digest, 'Page payload digest differs');
-  assert.equal(digest(page.protocol), page.protocol_digest);
+  assert.equal(digest(page.protocol), page.protocol_digest, 'Page protocol digest differs');
+  assert.deepEqual(page.judgment_axes, ['reviewer_slots (judgments only)', 'criteria', 'value', 'reason_index'], 'Unknown judgment layout');
   assert.equal(page.output_complete, page.offset === 0 && page.rows.length === page.total);
   assert.equal(page.next_cursor === null, page.offset + page.rows.length === page.total);
   const maximum = Math.max(...formats.map(encoding => Buffer.byteLength(wire(page, encoding))));
@@ -56,10 +57,9 @@ export function decodePage(text: string, format: Format): CompactPacket {
   assert.equal(output_fit.total_candidates, output_fit.included_indices.length + output_fit.omitted_count);
   assert.ok(Buffer.byteLength(text) <= maximum);
   assert.ok(maximum <= Math.min(output_fit.token_budget * 4, 32768));
-  assert.deepEqual(page.judgment_columns, ['value', 'reason_index']);
   assert.equal(page.omission_receipt.has_omissions, true);
   assert.equal(page.omission_receipt.omitted_field_group_count, 1);
-  assert.deepEqual(page.omission_receipt.omitted_field_groups, [{ name: 'audit_vectors', restore_with: `pm screen packet ${page.owner_id} --candidate <candidate> --budget 8192` }]);
+  assert.deepEqual(page.omission_receipt.omitted_field_groups, [{ name: 'audit_vectors', restore_with: `pm screen packet ${page.owner_id} --candidate <id> --budget 8192` }]);
   return page;
 }
 
@@ -69,7 +69,7 @@ export function rebuildStream(texts: string[], format: Format) {
   const decisions = [];
   const aliases = [];
   const pages = texts.map(text => decodePage(text, format));
-  const shared = pages.map(({ rows: _rows, page_digest: _hash, output_fit: _fit, reason_texts: _reasons,
+  const shared = pages.map(({ rows: _rows, page_digest: _hash, output_fit: _fit, reasons: _reasons, labels: _labels,
     next_cursor: _cursor, offset: _offset, output_complete: _complete, ...header }) => header);
   const first = pages[0];
   assert.ok(first, 'Missing first page');
@@ -79,27 +79,37 @@ export function rebuildStream(texts: string[], format: Format) {
     assert.deepEqual(shared[index], shared[0], 'Page headers differ');
     assert.ok(page.rows.length > 0 && page.offset + page.rows.length <= page.total);
     offset += page.rows.length;
-    /** Decode a fixed-order vector and explicitly verify every reference. */
+    const [reviewerAxis, criterionAxis, ...columns] = page.judgment_axes;
+    const [reviewerKey] = reviewerAxis.split(' ');
+    assert.equal(reviewerKey, 'reviewer_slots');
+    const reviewers = page.protocol[reviewerKey];
+    const criteria = page.protocol[criterionAxis];
+    /** Decode the declared vector axes and explicitly verify every reference. */
     function reasons(judgment: (string | number)[]) {
-      assert.equal(judgment.length, page.protocol.criteria.length * 2);
-      return Object.fromEntries(page.protocol.criteria.map(({ criterion_id }, i) => {
-        const [value, pointer] = judgment.slice(i * 2, i * 2 + 2);
+      assert.equal(judgment.length, criteria.length * columns.length);
+      return Object.fromEntries(criteria.map(({ criterion_id }, i) => {
+        const base = i * columns.length;
+        const value = judgment[base + columns.indexOf('value')];
+        const pointer = judgment[base + columns.indexOf('reason_index')];
         assert.ok(['met', 'not_met', 'unknown'].includes(String(value)));
         assert.ok(typeof pointer === 'number' && Number.isInteger(pointer) && pointer >= 0);
-        const reason = page.reason_texts[pointer];
+        const reason = page.reasons[pointer];
         assert.equal(typeof reason, 'string', 'Missing reason text');
         return [criterion_id, { value, reason }];
       }));
     }
 
     for (const row of page.rows) {
-      const { candidate, label, source } = row;
+      const { candidate, label_index, source } = row;
+      assert.ok(Number.isInteger(label_index) && label_index >= 0);
+      const label = page.labels[label_index];
+      assert.equal(typeof label, 'string', 'Missing label');
       if ('alias' in row) {
         aliases.push({ entry: { entry_id: row.alias, canonical_candidate_id: candidate, label, source_ref: source }, canonical_entry_id: row.canonical_entry_id, reason: row.reason, evidence_refs: row.evidence_refs });
         continue;
       }
-      assert.equal(row.judgments.length, page.protocol.reviewer_slots.length);
-      const judgments = page.protocol.reviewer_slots.map((reviewer, i) => [reviewer, row.judgments[i] === null ? null : reasons(row.judgments[i]!)] as const);
+      assert.equal(row.judgments.length, reviewers.length);
+      const judgments = reviewers.map((reviewer, i) => [reviewer, row.judgments[i] === null ? null : reasons(row.judgments[i]!)] as const);
       const exclusion_reasons = row.exclusion_reasons ?? [];
       decisions.push({
         entry: { entry_id: row.entry_id ?? candidate, canonical_candidate_id: candidate, label, source_ref: source },
