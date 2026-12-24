@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 /** Captured subprocess evidence distinguishes assertion failures from launch or build failures. */
 interface Result { /** Process exit status. */ status: number | null; /** Standard output. */ stdout: string; /** Standard error. */ stderr: string; }
+/** Run Node in a disposable copy within a time limit. A child that does not finish is never read as a test result. */
+export function boundedNode(cwd: string, env: NodeJS.ProcessEnv, timeout: number): (args: string[]) => Result {
+  return args => {
+    const started = performance.now(); const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8', timeout, maxBuffer: 4 * 1024 * 1024 });
+    const cause = (result.error as NodeJS.ErrnoException | undefined)?.code ?? 'none';
+    assert.notEqual(result.status, null, `Child did not finish: code ${cause}, signal ${result.signal ?? 'none'}, ${Math.round(performance.now() - started)} of ${timeout} ms\nnode ${args.join(' ')}\n${(result.stdout ?? '').slice(-2000)}${(result.stderr ?? '').slice(-2000)}`);
+    return result;
+  };
+}
 /** Prove one behavioral defect fails, restore exact source in finally, then prove the fixed test passes. */
 export function proveMutation(root: string, file: string, from: string, to: string, args: string[], execute: (args: string[]) => Result, failure: RegExp): void {
   const path = join(root, file); const original = readFileSync(path, 'utf8'); assert.ok(original.includes(from), `Missing mutation anchor in ${file}`);
