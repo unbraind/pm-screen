@@ -1,0 +1,26 @@
+id: pm-screen-github-0fc72e388aab-105
+title: Both Node 22 Deep release jobs hit the review-revert baseline deadline
+description: "GH issue #105: https://github.com/unbraind/pm-screen/issues/105 · author @unbraind · state reason completed · created 2026-12-24T03:30:55Z · updated 2026-12-24T08:57:19Z"
+type: Issue
+status: closed
+priority: 2
+tags[2]: "gh:unbraind/pm-screen#105","github_author:unbraind"
+created_at: "2026-12-24T03:30:55Z"
+updated_at: "2026-12-24T10:38:05.697Z"
+closed_at: "2026-12-24T08:57:19Z"
+completed_at: "2026-12-24T08:57:19Z"
+author: pm-github
+dependencies[1]{id,kind,created_at,author,source_kind,author_source}:
+  pm-screen-node22-revert-baseline,related,"2026-12-24T10:38:05.687Z",pm-github,"cli:update:dep",detected
+close_reason: "Closed on GitHub as completed on 2026-12-24T08:57:19Z; closing PR https://github.com/unbraind/pm-screen/pull/106 (\"Finish the review revert proof on Node 22 runners\")"
+github_close_reason: "Closed on GitHub as completed on 2026-12-24T08:57:19Z; closing PR https://github.com/unbraind/pm-screen/pull/106 (\"Finish the review revert proof on Node 22 runners\")"
+github_closed_at: "2026-12-24T08:57:19Z"
+github_created_at: "2026-12-24T03:30:55Z"
+github_link_only: false
+github_number: 105
+github_release: ""
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-24T08:57:19Z"
+github_url: "https://github.com/unbraind/pm-screen/issues/105"
+body: "## Observed on merged main `c1b911740c5f018b28cffcdb86b03f9ad766d270`\n\nBoth Node 22.19.0 jobs in [CI Deep run 51485544852](https://github.com/unbraind/pm-screen/actions/runs/51485544852) passed coverage and the initial revert gate, then failed the review-revert baseline at [test/review-revert.acceptance.ts:56–57](https://github.com/unbraind/pm-screen/blob/c1b911740c5f018b28cffcdb86b03f9ad766d270/test/review-revert.acceptance.ts#L56-L57). Node 26 npm and Bun jobs on the same commit passed.\n\n- [Node 22 npm job](https://github.com/unbraind/pm-screen/actions/runs/51485544852/job/159108364165): about 303 seconds from the first revert gate's summary to the assertion; baseline TAP stops after test 27 without the final summary.\n- [Node 22 Bun launcher job](https://github.com/unbraind/pm-screen/actions/runs/51485544852/job/159108364141): about 302 seconds, same assertion.\n\nThis is consistent with the [300,000 ms subprocess timeout](https://github.com/unbraind/pm-screen/blob/c1b911740c5f018b28cffcdb86b03f9ad766d270/test/review-revert.acceptance.ts#L10-L11). The assertion prints partial stdout/stderr but not the subprocess error, signal or elapsed time, so the exact termination cause is not explicit. The compact-packet and recorded-corpus tests passed independently on Node 24, and the Node 22 coverage phase completed. This is a release-gate failure, not evidence that compact decisions are incorrect.\n\n## Acceptance\n- Preserve the baseline cases and mutation/restoration assertions. Make the proof complete within a bounded Node 22 CI budget, for example by separating the expensive recorded-corpus parity case or splitting the baseline into bounded cohorts.\n- Report subprocess error code (such as `ETIMEDOUT`), signal and elapsed time when the child does not complete, rather than only a generic nonzero exit.\n- Verify npm and Bun release-gate jobs on Node 22 and Node 26 on the same fixed revision.\n\n---\n\n### GitHub comments (1)\n\n> **@coderabbitai[bot]** (2026-12-24T03:31:10Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-screen#14 - Speed up PR CI with quick tests and nightly deep gates [closed]\n> unbraind/pm-screen#1 - pm-screen: auditable evidence screening with declared criteria, per-candidate decisions and completeness receipts [merged]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> \n> ---\n> <details>\n> <summary> 🧪 Issue enrichment is currently in open beta.</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n> \n> To disable automatic issue enrichment, add the following to your `.coderabbit.yaml`:\n> ```yaml\n> issue_enrichment:\n>   auto_enrich:\n>     enabled: false\n> ```\n> </dd>\n> </dl>\n> </details>\n> \n> 💬 Have feedback or questions? Drop into our [discord](https://discord.gg/coderabbit)!"
