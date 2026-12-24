@@ -55,7 +55,7 @@ To evaluate a source commit, start in the checkout. Choose npm or Bun to pack an
 )
 ```
 
-For an existing tracker, skip initialization. Use `pm package install npm:pm-screen` to install and activate the registry version in that tracker. Node >=22.19 and native Bun are supported. Development and acceptance use SDK 2026.11.5.
+For an existing tracker, skip initialization. Use `pm package install npm:pm-screen` to install and activate the registry version in that tracker. Node >=22.19 and native Bun are supported. Full-packet consumer acceptance targets SDK 2026.11.5.
 
 ## Commands
 
@@ -107,6 +107,29 @@ The envelope includes `schema_version`, `ok`, owner/revision, scope, data or ref
 Continue with `pm screen packet review --cursor <opaque> --limit 2`. Keep the query and limit unchanged; the budget may change. Cursors bind owner revision, query and ordering. Native `--output-cursor` rejects package cursors before dispatch in SDK 2026.11.5. Use package `--cursor` and `--budget`, especially for writes; these do not shadow native flags. Read commands also accept native `--output-budget`, and packet accepts `--output-limit`, when host shaping preserves the witness. Conflicting package/native controls refuse. The final renderer rejects host compaction. `screen.output_budget` is the optional host settings policy.
 
 Bounds: 1..12 criteria, 1 or 2 reviewer slots, 1..128 entries, at most 128 canonical candidates, 512 retained operation receipts and 256 KiB canonical state. Labels are at most 160 and reasons at most 400 Unicode code points. Partition or create a successor when full; operation keys are never evicted. A successor names the predecessor item ID and exact hash and gets a native related link. Cross-partition deduplicated unions and multi-stage review are deferred.
+
+### Compact packet compatibility
+
+`pm screen packet review --compact` and `screeningPacket(host, { id: 'review', compact: true })` return a fitted `CompactPacket` with `schema_version: 2`. Both modes support pm-cli 2026.11.5. The default v1 command and the SDK's `envelope` and `fitEnvelope` workflow retain their original bytes and exit codes. CLI refusals use the v1 error envelope. Keep `--compact`, `--candidate` if supplied, and the same limit when continuing with `--cursor`. Both versions default to 1,600 tokens and cap pages at 32 KiB. For larger CLI pages, use `--output-budget unbounded` so the host delegates sizing to the package ceiling.
+
+This command projects five fields from the actual frozen open-issues packet.
+
+```sh
+pm screen packet proof-open-issues --compact --json |
+  jq '{schema_version, output_complete, candidate: .rows[0].candidate, disposition: .rows[0].disposition, reason: .reason_texts[.rows[0].judgments[0][1]]}'
+```
+
+```json
+{
+  "schema_version": 2,
+  "output_complete": true,
+  "candidate": "pm-beads-192",
+  "disposition": "excluded",
+  "reason": "The declared exclusion applies to the frozen record."
+}
+```
+
+Read the complete audit vectors for that candidate with `pm screen packet proof-open-issues --candidate pm-beads-192 --budget 8192`. The [format and audit recovery instructions](docs/real-data.md#compact-page-layout) describe the page fields and the native snapshot command for oversized or historical witnesses.
 
 ## SDK
 
@@ -167,13 +190,13 @@ All seven domain operations, SDK imports, native history and replay work in a pl
 
 The frozen evidence covers five open issues from three public repositories, 80 items from four public tracker snapshots, and two search hits. Exact results and byte measurements are in [the real-data report](docs/real-data.md) and [machine receipt](docs/real-data-receipt.json). Five alias, ten unavailable-source, three disagreement and one changed-source controls are synthetic and reported separately. Public judgments have one implementing recorder; maintainer protocol approval and independent reviewer agreement remain unverified.
 
-| Frame | Candidates | Included | Excluded | Unresolved | Raw tokens | Full packet tokens |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Open issues | 5 | 3 | 2 | 0 | 1,865 | 4,248 |
-| Tracker items | 80 | 2 | 74 | 4 | 103,661 | 97,953 |
-| Search hits | 2 | 1 | 1 | 0 | 1,639 | 1,517 |
+| Frame | Raw bytes | v1 JSON | v2 JSON | v1 TOON | v2 TOON |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Open issues (5) | 7,459 | 15,432 | 3,718 | 16,992 | 3,702 |
+| Tracker items (80) | 414,644 | 368,045 | 54,723 | 391,811 | 55,934 |
+| Search hits (2) | 6,555 | 5,422 | 2,798 | 6,066 | 2,725 |
 
-Token estimates are bytes/4 rounded up. Full streams repeat proof context across pages. Ten cold-resume questions use 43,812 bytes versus 4,265,430 for rereading the complete frame plus notes, a 98.97% reduction under that explicit baseline. All conservation equations hold; four tracker candidates remain uncertain.
+These are complete UTF-8 output streams at the default budget. The ten tracker cold resumes use 24,571 compact JSON bytes or 23,647 compact TOON bytes, against 4,265,430 bytes for ten full-frame rereads with notes.
 
 `npm run release:check` and `bun run release:check` enforce typechecking, lint, zero duplication, export docstrings, exactly 100% statement/branch/function/line coverage over all production sources, production dependency audit, package allowlist, tracker health, identity, changelog, archived-publish attestation, packed consumers and behavioral revert proofs. The seeded model executes 500 operation sequences against real SDK trackers. No SDK mocks or external source services are used by domain tests. Public-corpus acquisition is a separate explicit script with a fixed public-repository allowlist.
 

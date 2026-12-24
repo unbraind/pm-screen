@@ -5,9 +5,11 @@ import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { PmClient } from '@unbrained/pm-cli/sdk/core';
 import { createDirectoryHost, createScreening, readScreening, assessCandidate, screeningReport, screeningPacket, envelope, fitEnvelope, digest, deriveEligibility, deriveScreeningReport, checkScreening } from '../dist/index.js';
-import type { SourceRef, Vector, Definition } from '../dist/index.js';
+import type { SourceRef, Vector, Definition, FullPacket } from '../dist/index.js';
 import { wire } from '../dist/src/output.js';
 import { guardSubmitted } from '../dist/src/privacy.js';
+import { compactStream, comparableFullRows, compareReport, compareReasons, formats, packetCli, rebuildStream } from './support/packet.ts';
+import { legacyByteGroupOrder, legacyByteGroups, measureStream } from './support/packet-bytes.ts';
 /** Frozen minimized public judgment fixture, not an independent reviewer claim. */
 export interface CorpusRow {
   /** Canonical public candidate identity. */
@@ -56,11 +58,12 @@ export function expectedEligibility(inclusion: string, exclusion: string): strin
   const value = table.get(`${inclusion}/${exclusion}`); assert.ok(value); return value;
 }
 /** Run frozen public judgments through real no-git SDK owners and measure exact output bytes. */
-export async function evaluateCorpus() {
+export async function evaluateCorpus(options?: { cli: boolean }) {
   const input = await corpus(); const expected = JSON.parse(await readFile('test/fixtures/expected-decisions.json', 'utf8')) as { sets: { key: string; included: string[]; excluded: string[]; uncertain: string[]; pending: string[]; conflict: string[] }[] };
   const root = await mkdtemp(join(tmpdir(), 'screen-proof-')); const reports = []; const resumes = [];
   try {
     const pmRoot = join(root, '.agents/pm'); const native = new PmClient({ cwd: root, pmRoot, author: 'corpus-recorder', noExtensions: true }); await native.init('proof', { defaults: true, agentGuidance: 'skip', mergeFence: false }); const host = createDirectoryHost(pmRoot, 'corpus-recorder');
+    const cli = options?.cli ? packetCli(root) : undefined;
     for (const set of input.sets) {
       const definition = definitionFor(set); const id = `proof-${set.key}`; await createScreening(host, { id, op: 'birth', ...definition });
       for (const row of set.rows) {
@@ -70,30 +73,78 @@ export async function evaluateCorpus() {
       }
       const report = await screeningReport(host, { id }, { budget: 8192 }); const gold = expected.sets.find(r => r.key === set.key)!;
       for (const disposition of ['included', 'excluded', 'pending', 'uncertain', 'conflict'] as const) assert.equal(report.counts[disposition], gold[disposition].length);
-      let cursor: string | undefined; let packetBytes = 0; let pages = 0; const received: string[] = []; const minBudgets: number[] = [];
+      let cursor: string | undefined; const received: string[] = []; const fullRows: FullPacket['rows'] = [];
+      const full = { json: [] as string[], toon: [] as string[] };
+      const groups = formats.map(() => legacyByteGroupOrder.map(() => 0));
       do {
-        const page = await screeningPacket(host, { id, cursor }, { budget: 1600 }); const fitted = fitEnvelope(host, envelope(page)); const bytes = Buffer.byteLength(wire(fitted, 'toon')); assert.ok(bytes <= 6400); packetBytes += bytes; pages++;
+        const page = await screeningPacket(host, { id, cursor }); const fitted = fitEnvelope(host, envelope(page));
+        recordLegacy(full, fitted);
+        legacyByteGroups(fitted).forEach((group, format) => group.forEach((value, i) => { groups[format][i] += value; }));
+        fullRows.push(...page.rows);
         for (const row of page.rows) { const key = row.entry.canonical_candidate_id; received.push(key); assert.ok(gold[row.decision.disposition].includes(key)); }
-        cursor = page.next_cursor ?? undefined; minBudgets.push(fitted.output_fit.estimated_tokens);
+        cursor = page.next_cursor ?? undefined;
       } while (cursor);
       assert.equal(new Set(received).size, set.rows.length); assert.equal(received.length, set.rows.length);
-      const rawBytes = set.rows.reduce((n, row) => n + row.raw_bytes, 0); reports.push({ key: set.key, candidates: set.rows.length, included: report.counts.included, excluded: report.counts.excluded, excluded_by_primary_criterion: report.primary_reasons, unresolved: report.unresolved, counts: report.counts, completeness_receipt: report.receipt, raw_candidate_bytes: rawBytes, raw_estimated_tokens: Math.ceil(rawBytes / 4), all_packet_bytes: packetBytes, all_packet_estimated_tokens: Math.ceil(packetBytes / 4), pages, largest_page_estimated_tokens: Math.max(...minBudgets), independent_review_verified: false });
-      if (set.key === 'tracker-items') {
-        const selected = [...gold.included, ...gold.uncertain, ...gold.excluded].slice(0, 10);
-        for (const key of selected) {
-          const row = set.rows.find(r => r.id === key)!; const packet = await screeningPacket(host, { id, candidate: key }); const output = wire(fitEnvelope(host, envelope(packet)), 'toon'); const decision = packet.rows[0].decision;
-          assert.equal(decision.assessments[0].vector.find(v => v.criterion_id === 'include')!.reason, row.assessment.reason); assert.deepEqual(packet.report.counts, report.counts);
-          assert.ok(Buffer.byteLength(output) <= 6400, 'Resume packet exceeds 1600-token byte budget');
-          resumes.push({ question: `What is the decision, reason and complete population count for ${key}?`, candidate: key, disposition: decision.disposition, restored_reason: row.assessment.reason, baseline_bytes: rawBytes + Buffer.byteLength(JSON.stringify(set.rows.map(row => row.assessment))), packet_bytes: Buffer.byteLength(output), identical_counts_and_reason: true });
-        }
+      const rawBytes = set.rows.reduce((n, row) => n + row.raw_bytes, 0);
+      const fullBytes = measureStream(full);
+      const compact = await compactStream(host, { id }, cli);
+      const compactBytes = measureStream(compact);
+      for (const format of formats) {
+        assert.ok(compactBytes[format].bytes * 2 <= rawBytes, `${set.key} ${format} compact full stream is above half of the frozen raw bytes`);
+        const restored = rebuildStream(compact[format], format);
+        compareReport(restored.first, report);
+        compareReasons(restored, report);
+        assert.deepEqual(restored.decisions, comparableFullRows(fullRows), 'Compact stream changed decisions, reasons or source versions');
       }
+
+      const selected = [...gold.included, ...gold.uncertain, ...gold.excluded].slice(0, 10);
+      const baselineBytes = rawBytes + Buffer.byteLength(JSON.stringify(set.rows.map(row => row.assessment)));
+      const legacyResume = { json: [] as string[], toon: [] as string[] };
+      const compactResume = { json: [] as string[], toon: [] as string[] };
+      for (const key of selected) {
+        const row = set.rows.find(r => r.id === key)!;
+        const packet = await screeningPacket(host, { id, candidate: key });
+        const fitted = fitEnvelope(host, envelope(packet));
+        recordLegacy(legacyResume, fitted);
+        const decision = packet.rows[0].decision;
+        assert.equal(decision.assessments[0].vector.find(v => v.criterion_id === 'include')!.reason, row.assessment.reason);
+        assert.deepEqual(packet.report.counts, report.counts);
+        const resume = await compactStream(host, { id, candidate: key });
+        for (const format of formats) {
+          compactResume[format].push(...resume[format]);
+          const restored = rebuildStream(resume[format], format);
+          compareReport(restored.first, report);
+          assert.deepEqual(restored.decisions, comparableFullRows(packet.rows), 'Cold resume changed a decision, source or criterion reason');
+        }
+        if (set.key === 'tracker-items') resumes.push({
+          question: `What is the decision, reason and complete population count for ${key}?`, candidate: key, disposition: decision.disposition, restored_reason: row.assessment.reason,
+          baseline_bytes: baselineBytes, packet_bytes: Buffer.byteLength(wire(fitted, 'toon')), identical_counts_and_reason: true,
+        });
+      }
+      reports.push({
+        key: set.key, candidates: set.rows.length, included: report.counts.included, excluded: report.counts.excluded, excluded_by_primary_criterion: report.primary_reasons,
+        unresolved: report.unresolved, counts: report.counts, completeness_receipt: report.receipt, raw_candidate_bytes: rawBytes, raw_estimated_tokens: Math.ceil(rawBytes / 4),
+        all_packet_bytes: fullBytes.toon.bytes, all_packet_estimated_tokens: fullBytes.toon.estimated_tokens, pages: fullBytes.toon.pages,
+        largest_page_estimated_tokens: Math.max(fullBytes.json.largest_page_estimated_tokens, fullBytes.toon.largest_page_estimated_tokens), independent_review_verified: false,
+        full_stream: { legacy: fullBytes, compact: compactBytes },
+        legacy_byte_groups: { json: groups[0], toon: groups[1] },
+        cold_resume: { questions: selected.length, baseline_bytes: baselineBytes * selected.length, baseline_estimated_tokens: Math.ceil(baselineBytes * selected.length / 4), legacy: measureStream(legacyResume), compact: measureStream(compactResume) },
+      });
     }
     const expectedResumes = input.sets.filter(set => set.key === 'tracker-items').reduce((n, set) => n + Math.min(10, set.rows.length), 0);
     const baseline = resumes.reduce((n, row) => n + row.baseline_bytes, 0); const delivered = resumes.reduce((n, row) => n + row.packet_bytes, 0); assert.ok(expectedResumes > 0); assert.equal(resumes.length, expectedResumes); assert.ok(delivered * 2 <= baseline);
     const vectors = input.sets.reduce((n, set) => n + set.rows.length, 0);
-    const result = { schema_version: 1, mechanical_agreement: `${vectors}/${vectors} explicit submitted vectors and independent ID decisions`, reviewer_agreement: 'Not measured: no independent second reviewer supplied', corpus: reports, resume_questions: resumes, resume_baseline_bytes: baseline, resume_packet_bytes: delivered, resume_reduction_percent: Number((100 * (1 - delivered / baseline)).toFixed(2)) };
+    const result = { schema_version: 1, mechanical_agreement: `${vectors}/${vectors} explicit submitted vectors and independent ID decisions`, reviewer_agreement: 'Not measured: no independent second reviewer supplied', legacy_byte_group_order: legacyByteGroupOrder, corpus: reports, resume_questions: resumes, resume_baseline_bytes: baseline, resume_packet_bytes: delivered, resume_reduction_percent: Number((100 * (1 - delivered / baseline)).toFixed(2)) };
     return result;
   } finally { await rm(root, { recursive: true, force: true }); }
+}
+/** Capture both complete legacy renderings and enforce its default budget. */
+function recordLegacy(texts: Record<typeof formats[number], string[]>, page: ReturnType<typeof fitEnvelope>) {
+  for (const format of formats) {
+    const text = wire(page, format);
+    assert.ok(Buffer.byteLength(text) <= 6400);
+    texts[format].push(text);
+  }
 }
 /** Separate synthetic controls cannot inflate the real public candidate counts. */
 export async function syntheticControls() {

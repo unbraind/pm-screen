@@ -56,7 +56,12 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
     } else if (command === 'next') data = await nextScreening(host, { id, reviewer: scalar(flags.reviewer) }, options);
     else if (command === 'report') data = await screeningReport(host, { id }, options);
     else if (command === 'check') data = await checkScreening(host, { id }, options);
-    else { insist(command === 'packet', 'invalid_input', 'Unknown screen command'); data = await screeningPacket(host, { id, candidate: flags.candidate === undefined ? undefined : scalar(flags.candidate), limit: integer(ctx.global.outputLimit ?? flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor) }, options); }
+    else {
+      insist(command === 'packet', 'invalid_input', 'Unknown screen command');
+      const packet = { id, candidate: flags.candidate === undefined ? undefined : scalar(flags.candidate), limit: integer(ctx.global.outputLimit ?? flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor) };
+      if (flags.compact === true) return await screeningPacket(host, { ...packet, compact: true }, options);
+      data = await screeningPacket(host, packet, options);
+    }
     return fitEnvelope(host, envelope(data), budget);
   } catch (error) { return fitEnvelope({ fitOutputEnvelope: ctx.sdk?.fitOutputEnvelope }, refusalEnvelope(refusal(error)), 1600); }
 }
@@ -76,6 +81,7 @@ export function register(api: ExtensionApi): void {
   for (const format of ['json', 'toon'] as const) api.registerRenderer(format, ctx => renderOutput(ctx.result, format).trimEnd(), { commands: definitions.map(([name]) => `screen ${name}`) });
   for (const [name, args, names, description, example] of definitions) {
     const flags: FlagDefinition[] = [...names, 'budget'].map(flag => ({ long: `--${flag}`, value_type: 'string', value_name: flag, description: `${flag}; ${example}` }));
+    if (name === 'packet') flags.push({ long: '--compact', value_type: 'boolean', description: 'Return v2 decisions and source pointers; omit full audit vectors' });
     api.registerCommand(defineCommand({ ...(['next', 'report', 'check', 'packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `screen ${name}`, description, intent: 'Preserve selection context, unknowns and exact population accounting', arguments: args.map(arg => ({ name: arg, required: true, description: 'Authorized screening owner' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
   }
 }

@@ -50,7 +50,7 @@ export const CheckInputSchema = ReportInputSchema;
 /** A next request is deterministic ordering, never an allocation claim. */
 export const NextScreeningInputSchema = ReportInputSchema.extend({ reviewer: KeySchema });
 /** Bounded package continuation binds owner, query, revision and stable ordering. */
-export const PacketInputSchema = ReportInputSchema.extend({ candidate: KeySchema.optional(), limit: z.number().int().min(1).max(100).default(20), cursor: z.string().min(1).max(2048).optional() });
+export const PacketInputSchema = ReportInputSchema.extend({ candidate: KeySchema.optional(), limit: z.number().int().min(1).max(100).default(20), cursor: z.string().min(1).max(2048).optional(), compact: z.boolean().optional() });
 /** Authorized caller supplied reference. */
 export type SourceRef = z.infer<typeof SourceRefSchema>;
 /** Frozen declaration and submitted frame. */

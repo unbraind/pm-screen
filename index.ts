@@ -6,6 +6,10 @@ const extension = defineExtension({ name: 'pm-screen', version: "2026.12.23", de
 export default extension;
 /** Authorized lifecycle operations shared by agents and CLI. */
 export { createScreening, assessCandidate, resolveScreening, nextScreening, screeningReport, checkScreening, screeningPacket, readScreening } from './src/api.ts';
+/** Packet projections for full audit and compact continuation. */
+export type { FullPacket } from './src/api.ts';
+/** Fitted v2 decisions-and-pointers page. */
+export type { CompactPacket } from './src/compact.ts';
 /** Directory adapter and portable authorized host contract. */
 export { createDirectoryHost } from './src/host.ts';
 /** Injected backend and immutable selected-owner snapshot. */

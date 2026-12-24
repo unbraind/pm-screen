@@ -7,6 +7,8 @@ import type { ScreeningState, CreateScreeningInput, AssessCandidateInput, Resolv
 import { readState, normalizeDefinition, normalizeVector, sourceManifest, candidate, candidates, deriveEligibility, deriveScreeningReport, disposition } from './kernel.ts';
 import { envelope, fitEnvelope, outputOptions } from './output.ts';
 import type { MutationReceipt, OutputOptions, ScreeningData } from './output.ts';
+import { compactPacket } from './compact.ts';
+import type { CompactPacket } from './compact.ts';
 /** Read one authorized owner completely; reads never activate a migration. */
 export async function readScreening(host: Host, rawId: string): Promise<Snapshot> {
   capable(host); const id = parse(KeySchema, rawId);
@@ -125,9 +127,23 @@ export async function checkScreening(host: Host, raw: ReportInput, options: Outp
   const current_freshness = (['changed', 'missing', 'inaccessible', 'unknown', 'current'] as const).find(status => sources.some(row => row.status === status))!;
   return bounded(host, { owner_id: owner.id, revision: owner.revision, protocol_digest: owner.state.protocol_digest, population_digest: owner.state.population_digest, source_manifest_digest: owner.state.source_manifest_digest, current_freshness, sources, historical_judgments_unchanged: true as const }, policy);
 }
-/** Deliver complete candidate witnesses with revision/query-bound omission receipts. */
+/** Deliver a fitted, version-two decisions-and-pointers page. */
+export function screeningPacket(host: Host, raw: PacketInput & { compact: true }, options?: OutputOptions): Promise<CompactPacket>;
+/** Preserve the legacy semantic result and its envelope workflow by default. */
+export function screeningPacket(host: Host, raw: PacketInput & { compact?: false }, options?: OutputOptions): Promise<FullPacket>;
+/** Deliver the page selected by a runtime packet mode. */
+export function screeningPacket(host: Host, raw: PacketInput, options?: OutputOptions): Promise<FullPacket | CompactPacket>;
+/** Use one authorized snapshot and budget policy for either packet version. */
 export async function screeningPacket(host: Host, raw: PacketInput, options: OutputOptions = {}) {
-  options = await outputOptions(host, options); const input = parse(PacketInputSchema, raw); const owner = await readScreening(host, input.id);
+  const policy = await outputOptions(host, options);
+  const input = parse(PacketInputSchema, raw);
+  const owner = await readScreening(host, input.id);
+  return input.compact ? compactPacket(host, owner, input, policy.budget!) : fullPacket(host, owner, input, policy);
+}
+/** Existing packet data before envelope fitting and rendering. */
+export type FullPacket = ReturnType<typeof fullPacket>;
+/** Deliver complete v1 candidate witnesses with the existing cursor and fitting semantics. */
+function fullPacket(host: Host, owner: Snapshot, input: ReturnType<typeof PacketInputSchema.parse>, options: OutputOptions) {
   const query = digest({ id: owner.id, candidate: input.candidate, limit: input.limit, order: 'canonical-key-v1' }); let offset = 0;
   if (input.cursor !== undefined) {
     let decoded: unknown; try { decoded = JSON.parse(Buffer.from(input.cursor, 'base64url').toString('utf8')) as unknown; } catch { throw new ScreeningRefusal('stale_cursor', 'Cursor is malformed', 'Restart screen packet without a cursor'); }
