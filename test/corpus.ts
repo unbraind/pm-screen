@@ -142,7 +142,7 @@ export async function evaluateCorpus(options?: { cli: boolean }) {
 function recordLegacy(texts: Record<typeof formats[number], string[]>, page: ReturnType<typeof fitEnvelope>) {
   for (const format of formats) {
     const text = wire(page, format);
-    assert.ok(Buffer.byteLength(text) <= 6400);
+    assert.ok(Buffer.byteLength(text) <= 6400, 'Resume packet exceeds 1600-token byte budget');
     texts[format].push(text);
   }
 }
