@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { decodeQueryCursorEnvelope, encodeQueryCursor } from '@unbrained/pm-cli/sdk';
+import { createExtensionCommandSdk, decodeQueryCursorEnvelope, encodeQueryCursor } from '@unbrained/pm-cli/sdk';
 import { assessCandidate, digest, envelope, fitEnvelope, readScreening, resolveScreening, screeningPacket } from '../dist/index.js';
+import { runCommand } from '../dist/src/commands.js';
 import { wire } from '../dist/src/output.js';
 import { definition, fixture, hasCode, request, source, vector } from './helpers.ts';
 import { compactStream, comparableFullRows, compareReport, decodePage, formats, packetCli, rebuildStream } from './support/packet.ts';
@@ -99,13 +100,15 @@ test('compact pages preserve opposed, stale, unresolved and alias records withou
 });
 
 test('compact cursors refuse stale revisions, changed modes, queries and invalid positions', async t => {
-  const { root, host, id } = await fixture(t, true, definition(2));
+  const { root, pmRoot, native, host, id } = await fixture(t, true, definition(2));
   const { next_cursor } = await screeningPacket(host, { id, limit: 1, compact: true });
   assert.ok(next_cursor);
   const cursor = decodeQueryCursorEnvelope(next_cursor);
   for (const invalid of ['bad', encodeQueryCursor(cursor.fingerprint, 'entry-0'), encodeQueryCursor(cursor.fingerprint, 'entry-1', 0), encodeQueryCursor(cursor.fingerprint, 'entry-1', 1)]) {
     await assert.rejects(screeningPacket(host, { id, limit: 1, compact: true, cursor: invalid }), hasCode('stale_cursor'));
   }
+  const handled = await runCommand('packet', { command: 'screen packet', args: [id], options: { compact: true, limit: '1' }, global: { author: 'fixture' }, pm_root: pmRoot, sdk: createExtensionCommandSdk(pmRoot, native) });
+  assert.deepEqual(handled, await screeningPacket(host, { id, limit: 1, compact: true }));
   const v1 = await screeningPacket(host, { id, limit: 1 });
   await assert.rejects(screeningPacket(host, { id, limit: 1, compact: true, cursor: v1.next_cursor! }), hasCode('stale_cursor'));
   await assert.rejects(screeningPacket(host, { id, limit: 1, cursor: next_cursor }), hasCode('stale_cursor'));
