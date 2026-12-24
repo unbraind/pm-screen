@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Finish the review revert proof on Node 22 runners ([pm-screen-node22-revert-baseline](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-node22-revert-baseline.toon))
+
 ## 2026.12.24 - 2026-12-24
 
 ### Added
@@ -8,7 +14,6 @@
 
 ### Fixed
 
-- Finish the review revert proof on Node 22 runners ([pm-screen-node22-revert-baseline](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-node22-revert-baseline.toon))
 - Authenticate CI release lookups and continue merged releases from their tag ([pm-screen-ci-token-continuation](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-ci-token-continuation.toon))
 
 ### Dependencies
