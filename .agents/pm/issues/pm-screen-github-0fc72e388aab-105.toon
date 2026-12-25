@@ -6,10 +6,11 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-screen#105","github_author:unbraind"
 created_at: "2026-12-24T03:30:55Z"
-updated_at: "2026-12-24T10:38:05.697Z"
+updated_at: "2026-12-25T10:44:12.975Z"
 closed_at: "2026-12-24T08:57:19Z"
 completed_at: "2026-12-24T08:57:19Z"
 author: pm-github
+release: v2026.12.25
 dependencies[1]{id,kind,created_at,author,source_kind,author_source}:
   pm-screen-node22-revert-baseline,related,"2026-12-24T10:38:05.687Z",pm-github,"cli:update:dep",detected
 close_reason: "Closed on GitHub as completed on 2026-12-24T08:57:19Z; closing PR https://github.com/unbraind/pm-screen/pull/106 (\"Finish the review revert proof on Node 22 runners\")"
@@ -18,7 +19,7 @@ github_closed_at: "2026-12-24T08:57:19Z"
 github_created_at: "2026-12-24T03:30:55Z"
 github_link_only: false
 github_number: 105
-github_release: ""
+github_release: v2026.12.25
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-24T08:57:19Z"
