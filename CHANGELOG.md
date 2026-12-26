@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.26 - 2026-12-26
+
+### Dependencies
+
+- Bump pm-changelog ([#113](https://github.com/unbraind/pm-screen/pull/113))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#112](https://github.com/unbraind/pm-screen/pull/112))
+
 ## 2026.12.25 - 2026-12-25
 
 ### Fixed
