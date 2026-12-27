@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.27 - 2026-12-27
+
+### Other
+
+- Merge tracker files of parallel branches without conflicts ([pm-screen-merge-drivers](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-merge-drivers.toon))
+
 ## 2026.12.26 - 2026-12-26
 
 ### Dependencies
