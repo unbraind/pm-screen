@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Adopt the released reusable Daily Release caller ([pm-screen-release-caller-rollout](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-release-caller-rollout.toon)) (recorded late, declared release v2026.11.06)
+- Use the unbrained commit identity ([pm-screen-identity-unbrained](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#120](https://github.com/unbraind/pm-screen/pull/120))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Other
