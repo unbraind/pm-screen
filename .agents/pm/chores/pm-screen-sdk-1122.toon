@@ -2,13 +2,19 @@ id: pm-screen-sdk-1122
 title: Adopt pm-cli 2026.11.24 host-aligned SDK behaviour
 description: "Move the screening harness to the native host dispatch contract. Companion item: pm-cli-website-spus. Producer transport remains tracked by pm-screen-sdk-transport."
 type: Chore
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2026-11-24T05:43:29.265Z"
-updated_at: "2026-11-24T07:49:54.536Z"
+updated_at: "2026-12-28T19:45:18.678Z"
+closed_at: "2026-12-28T19:45:18.641Z"
+completed_at: "2026-11-24T08:49:31.000Z"
 author: codex-agent
 acceptance_criteria: "The first-party dev toolchain uses npm latest at exact pins.; Native host transport refusals and direct package refusal paths have distinct coverage. Package cursor and budget keep their documented contracts.; All changelog entry points retain published dependency bullets and have a regression test.; Run typecheck, lint, the full suite, coverage, identity, self-host and changelog gates at current thresholds."
+release: v2026.11.25
+resolution: "Duplicate of the entry for this item, which the changelog already lists. Screening tested the host-aligned dispatch refusals while preserving package cursor and budget behavior and both full release gates."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: test/contracts.test.ts:31; test/release-workflow.test.ts:58; .agents/pm/chores/pm-screen-sdk-1122.toon"
 comments[5]{created_at,author,text}:
   "2026-11-24T05:43:36.234Z",codex-agent,Started from the tagged main release. The exact dev pins match npm latest. Classify full-suite failures before adapting native harness expectations.
   "2026-11-24T05:46:14.104Z",codex-agent,"Reproduced pm-cli#1775 on the exact 2026.11.24 pin with the public SDK. In JavaScript, import scanMutationSecrets from the SDK and call it on JSON.stringify({title: [\"api\", \"key\"].join(\"_\") + \": $\" + \"{API_KEY}\", updated: \"2026-11-23T00:00:00.000Z\"}). It reports rule credential_key_assignment at path $ for a reference-only title; expected an empty array. This is an upstream scanner reproduction; package tests and fixture guarantees are preserved."
@@ -27,4 +33,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope,note}:
   CHANGELOG.md,project,Regenerated release history retaining published dependency bullets
   README.md,project,Package cursor and budget contracts
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. Screening tested the host-aligned dispatch refusals while preserving package cursor and budget behavior and both full release gates."
 body: ""
