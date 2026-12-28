@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Explain every option of pm-screen in its help ([pm-screen-option-help](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-option-help.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Other
