@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#123](https://github.com/unbraind/pm-screen/pull/123))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Other

@@ -211,7 +211,7 @@ The frozen evidence covers five open issues from three public repositories, 80 i
 
 These are complete UTF-8 output streams at the default budget. The ten tracker cold resumes use 24,671 compact JSON bytes or 23,707 compact TOON bytes, against 4,265,430 bytes for ten full-frame rereads with notes.
 
-`npm run release:check` and `bun run release:check` enforce typechecking, lint, zero duplication, export docstrings, exactly 100% statement/branch/function/line coverage over all production sources, production dependency audit, package allowlist, tracker health, identity, changelog, archived-publish attestation, packed consumers and behavioral revert proofs. The seeded model executes 500 operation sequences against real SDK trackers. No SDK mocks or external source services are used by domain tests. Public-corpus acquisition is a separate explicit script with a fixed public-repository allowlist.
+`npm run release:check` and `bun run release:check` enforce typechecking, lint, zero duplication, export docstrings, exactly 100% statement/branch/function/line coverage over all production sources and release scripts (excluding the coverage runner that sets up instrumentation), production dependency audit, package allowlist, tracker health, identity, changelog, archived-publish attestation, packed consumers and behavioral revert proofs. The seeded model executes 500 operation sequences against real SDK trackers. No SDK mocks or external source services are used by domain tests. Public-corpus acquisition is a separate explicit script with a fixed public-repository allowlist.
 
 Automated npm publication requires the maintainer to configure a GitHub Actions
 [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for this repository

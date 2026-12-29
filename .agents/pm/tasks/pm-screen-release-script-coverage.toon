@@ -1,0 +1,39 @@
+id: pm-screen-release-script-coverage
+title: Cover the release scripts in the coverage gate
+description: "Measure the release tool scripts, child launchers, and public corpus acquisition at the existing thresholds."
+type: Task
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-29T23:30:37.679Z"
+updated_at: "2026-12-29T23:44:07.010Z"
+author: codex-agent
+comments[5]{created_at,author,text}:
+  "2026-12-29T23:30:46.699Z",codex-agent,"Use the inherited coverage preload, including the consumer helpers and acquisition launcher. Replay GitHub responses on loopback with real native tracker archives so tests do not fetch external repositories or mock pm."
+  "2026-12-29T23:34:16.089Z",codex-agent,"Quick baseline passed 101 tests across ten runtime modules in 181.38 s. All nine new script tests failed with release script inventory absent and passed after the fix. Reverting only attestation reproduced its false success for the requested fixture root. The acquisition fixture uses loopback responses, real native tracker archives, and tests cleanup after refusals."
+  "2026-12-29T23:40:31.914Z",codex-agent,"The direct coverage run passed the existing native health fixture. The linked-test schema context changed its health result, and source workspace mode refused a context-free run. The PM link now targets the release-script and privacy fixtures. The coverage run still executes the existing native-health fixture. Native full item reads provide the title and comments collection, and the fixture now verifies retention of a real comment."
+  "2026-12-29T23:43:49.900Z",codex-agent,"The corrected quick gate passed 110 tests and reached 100 percent in all four dimensions for ten runtime modules and fourteen scripts. Wall time was 181.38 s before and 205.73 s after. The focused PM-linked run passed 26 tests. Typecheck, build, lint, docstrings, and zero duplication passed. The runner is the sole script exclusion."
+  "2026-12-29T23:44:07.010Z",codex-agent,"Correction to the previous comment: the focused PM-linked run passed 24 tests, with zero failures or skips."
+files[17]{path,scope}:
+  package.json,project
+  scripts/acquire-corpus.ts,project
+  scripts/consumer-tools.ts,project
+  scripts/corpus-input.ts,project
+  scripts/coverage-gate.ts,project
+  scripts/docstring-gate.ts,project
+  scripts/duplication-gate.ts,project
+  scripts/environment.ts,project
+  scripts/identity-gate.ts,project
+  scripts/inventory.ts,project
+  scripts/lint.ts,project
+  scripts/main-invocation.ts,project
+  scripts/pack-gate.ts,project
+  scripts/prepare-merge-driver.ts,project
+  scripts/tracker-health.ts,project
+  scripts/verify-release-publish-attestation.ts,project
+  test/script-gates.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/script-gates.test.ts test/corpus-privacy.test.ts test/corpus-input.test.ts test/identity.test.ts test/privacy-policy.test.ts test/audit.test.ts,project,codex-agent,"2026-12-29T23:40:29.742Z",local_mutation,test/cover-release-scripts
+docs[1]{path,scope}:
+  README.md,project
+body: ""
