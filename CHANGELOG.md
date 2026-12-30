@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The coverage gate breaks the daily release on Node 22.19 ([pm-screen-coverage-gate-node-22](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-coverage-gate-node-22.toon))
+
 ### Other
 
 - Cover the release scripts in the coverage gate ([pm-screen-release-script-coverage](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-release-script-coverage.toon))
