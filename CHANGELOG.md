@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Other
+
+- Cover the release scripts in the coverage gate ([pm-screen-release-script-coverage](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/tasks/pm-screen-release-script-coverage.toon))
+
 ### Dependencies
 
 - Bump the pm-toolchain group with 2 updates ([#123](https://github.com/unbraind/pm-screen/pull/123))
