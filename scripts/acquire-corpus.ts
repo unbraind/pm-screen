@@ -20,16 +20,18 @@ async function acquire() {
   const receipts: { repo: string; revision: string; total: number; selected: string[]; archive_sha256: string }[] = [];
   try {
     for (const { repo, revision } of publicTrackers) {
-      const metadata = await fetch(`https://api.github.com/repos/unbraind/${repo}`); assert.ok(metadata.ok); const meta = await metadata.json() as { private: boolean }; assert.equal(meta.private, false);
-      const response = await fetch(`https://codeload.github.com/unbraind/${repo}/tar.gz/${revision}`); assert.ok(response.ok); const archive = Buffer.from(await response.arrayBuffer());
+      const metadata = await fetch(`https://api.github.com/repos/unbraind/${repo}`); assert.ok(metadata.ok, 'Could not verify public repository metadata'); const meta = await metadata.json() as { private: boolean }; assert.equal(meta.private, false);
+      const response = await fetch(`https://codeload.github.com/unbraind/${repo}/tar.gz/${revision}`); assert.ok(response.ok, 'Could not download the public tracker snapshot'); const archive = Buffer.from(await response.arrayBuffer());
       const copy = join(scratch, repo); await mkdir(copy);
       execFileSync('tar', ['-xz', '--strip-components=1', '--wildcards', '-C', copy, '*/.agents/pm/*'], { input: archive, env: npmEnvironment(process.env) });
       const client = new PmClient({ cwd: copy, pmRoot: join(copy, '.agents/pm'), noExtensions: true }); const corpus = certifyCompleteListResult(await client.listAllComplete({ includeBody: true }));
       const selected = corpus.items.map(row => row.id).sort().slice(0, 20); assert.equal(selected.length, 20);
       for (const id of selected) {
         const got = await client.get(id, { outputInclude: 'full', outputBudget: 'unbounded', outputLimit: 'unbounded' }); assert.ok('item' in got && 'item_hash' in got);
-        const { item } = got; const text = [item.title, item.description, item.body, ...(item.comments ?? []).map(c => c.text)].filter(Boolean).join('\n');
-        items.push({ repo, revision, id, item_hash: String(got.item_hash), raw_bytes: Buffer.byteLength(JSON.stringify(item)), content_digest: hash(JSON.stringify(item)), text: safe(text), title: safe(item.title ?? item.id) });
+        const { item } = got;
+        assert.ok(typeof item.title === 'string' && Array.isArray(item.comments), 'Full item projection omitted acquisition fields');
+        const text = [item.title, item.description, item.body, ...item.comments.map(comment => comment.text)].filter(Boolean).join('\n');
+        items.push({ repo, revision, id, item_hash: String(got.item_hash), raw_bytes: Buffer.byteLength(JSON.stringify(item)), content_digest: hash(JSON.stringify(item)), text: safe(text), title: safe(item.title) });
       }
       receipts.push({ repo, revision, total: corpus.complete_list.item_count, selected, archive_sha256: hash(archive) });
     }
@@ -38,7 +40,7 @@ async function acquire() {
     for (const repo of ['pm-csv', 'pm-beads', 'pm-brief']) {
       let page = 1; let exhausted = false; let count = 0;
       while (!exhausted) {
-        const response = await fetch(`https://api.github.com/repos/unbraind/${repo}/issues?state=open&per_page=100&page=${page}`); assert.ok(response.ok);
+        const response = await fetch(`https://api.github.com/repos/unbraind/${repo}/issues?state=open&per_page=100&page=${page}`); assert.ok(response.ok, 'Could not enumerate public issues');
         const rows = await response.json() as { number: number; title: string; body: string | null; html_url: string; pull_request?: unknown }[];
         for (const row of rows.filter(row => !row.pull_request)) { issues.push(issueSnapshot(repo, row)); count++; }
         exhausted = !response.headers.get('link')?.includes('rel="next"'); page++;
