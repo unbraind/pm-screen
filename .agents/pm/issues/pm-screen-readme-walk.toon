@@ -1,0 +1,21 @@
+id: pm-screen-readme-walk
+title: Make the pm-screen README show a complete screening
+description: "The guide ended after pm screen --help. The example input had placeholder digests and no command that used it, and the compact packet example read an item that exists only in our own corpus."
+type: Issue
+status: closed
+priority: 2
+tags[1]: first-use
+created_at: "2026-12-31T19:19:54.776Z"
+updated_at: "2026-12-31T19:20:00.078Z"
+closed_at: "2026-12-31T19:20:00.048Z"
+completed_at: "2026-12-31T19:20:00.048Z"
+author: claude-orchestrator
+acceptance_criteria: "Every shell block of the README runs in a fresh project; a reader freezes a question, assesses a candidate and reads the report."
+resolution: "One setup, one question with two candidates, one assessment made from the output of next, then report and packet. The checkout installs and the corpus example are text."
+expected_result: A new user sees one included and one pending candidate with the reason.
+actual_result: "Walk with the published package and without an author in the shell: 0 failures, last block 4. The report says included 1, pending 1 and lists result-2 as unresolved."
+files[2]{path,scope}:
+  README.md,project
+  test/audit.test.ts,project
+close_reason: The guide screens two search results from the question to the report.
+body: ""

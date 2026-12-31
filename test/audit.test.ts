@@ -75,7 +75,7 @@ test('every CI and release runtime setup pins exact versions and release gates p
   const source = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n');
   for (const fixture of [source, source.replaceAll('\n', '\r\n')]) {
     const readme = fixture.replaceAll('\r\n', '\n');
-    const blocks = [...readme.matchAll(/```sh\n([\s\S]*?)```/g)].map(match => match[1].trim().split('\n').map(line => line.trimStart()));
+    const blocks = [...readme.matchAll(/```text\n([\s\S]*?)```/g)].map(match => match[1].trim().split('\n').map(line => line.trimStart()));
     for (const command of ['npm install', 'bun add']) {
       const install = `${command} "$archive" @unbrained/pm-cli || exit 1`;
       const block = blocks.find(lines => lines.includes(install));
@@ -102,7 +102,7 @@ test('trusted publishing requires the direct-publish allowed action', () => {
 
 test('documented archive installs guard setup and verify the installed version', t => {
   const readme = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n');
-  const blocks = [...readme.matchAll(/^```sh\n([\s\S]*?)^```$/gm)]
+  const blocks = [...readme.matchAll(/^```text\n([\s\S]*?)^```$/gm)]
     .map(match => match[1])
     .filter(block => /^[ \t]*(?:tarball=|(?:npm install|bun add) "\$archive")/m.test(block));
   assert.ok(blocks.length > 0, 'The README must document an archive installation');

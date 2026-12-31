@@ -1,23 +1,85 @@
 # pm-screen
 
+pm-screen helps agents and reviewers choose evidence from a list of search results or documents. It records the question, the
+criteria and a reasoned decision for every candidate in pm items.
+
 Evidence selection is context. An agent may remember five useful results but forget which other candidates it considered, why it excluded them, or which sources it could not assess. `pm-screen` preserves that selection protocol and every disposition in native pm items, so another agent can resume from explicit reasons and unknowns.
 
 Maintainer protocol approval and a second independent corpus reviewer remain outstanding.
 
 ## Install
 
-Install from the npm registry in a fresh project, then activate the extension.
+You need [pm](https://github.com/unbraind/pm-cli#install) and, for the guide, jq. Open a new terminal (Bash or Zsh, on
+Windows Git Bash or WSL) in a folder outside any pm project and any Git repository, and use it for every `bash` block. The
+demo works as `agent-a`, so the first line drops your own pm settings in this terminal only.
 
-```sh
-npm install pm-screen @unbrained/pm-cli
-npx --no-install pm init screening --defaults --agent-guidance skip --no-merge-fence
-npx --no-install pm package install ./node_modules/pm-screen
-npx --no-install pm screen --help
+```bash
+unset PM_PATH PM_AUTHOR
+mkdir pm-screen-demo && cd pm-screen-demo &&
+  pm init demo --author agent-a --defaults --agent-guidance skip &&
+  pm package install npm:pm-screen --project
 ```
+
+To repeat the guide, delete the `pm-screen-demo` folder it made, open a new terminal and start again with this block. In a
+project of your own, run only the last command. Node >=22.19 and native Bun are supported. Full-packet consumer acceptance
+targets SDK 2026.11.5.
+
+## Screen two search results
+
+Write the question, one criterion and the two candidates into a file. The digests are examples: for real sources, use the
+SHA-256 of what you read.
+
+```bash
+cat > question.json <<'JSON'
+{
+  "question": "Which reports show lost context?",
+  "protocol": {
+    "protocol_key": "context-loss-v1",
+    "criteria": [{"criterion_id":"context-loss","kind":"inclusion","text":"The report shows lost or omitted context","required_evidence":true}],
+    "reviewer_slots": ["first"],
+    "primary_reason_order": ["context-loss"]
+  },
+  "population": {
+    "scope_description": "Two reports from one search",
+    "acquisition_refs": [{"public_uri":"https://example.org/results","content_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+    "declared_complete": false,
+    "entries": [
+      {"entry_id":"result-1","canonical_candidate_id":"result-1","label":"Report about a lost handoff","source_ref":{"public_uri":"https://example.org/report-1","content_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}},
+      {"entry_id":"result-2","canonical_candidate_id":"result-2","label":"Report about a slow build","source_ref":{"public_uri":"https://example.org/report-2","content_digest":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}}
+    ],
+    "alias_witnesses": []
+  }
+}
+JSON
+pm screen create --id review --op birth --input - < question.json
+```
+
+`next` names the candidate that needs a decision. This block accepts it with a reason and its source as evidence.
+
+```bash
+next=$(pm screen next review --reviewer first --json)
+jq -n --argjson next "$next" '{
+  candidate: $next.data.candidate.canonical_candidate_id, reviewer: "first",
+  protocol_digest: $next.data.protocol_digest, source_digest: $next.data.source_digest,
+  vector: [{criterion_id: "context-loss", value: "met", reason: "The report describes a lost handoff.",
+    evidence_refs: [$next.data.candidate.source_ref]}]
+}' > assessment.json
+pm screen assess review --revision "$(jq -r .revision <<<"$next")" --op assessment-1 --input - < assessment.json
+```
+
+```bash
+pm screen report review
+pm screen packet review --limit 2 --budget 1600
+```
+
+The report counts one included and one pending candidate, and lists `result-2` under `unresolved`. The packet gives another
+agent every candidate with its decision and reason.
+
+## Install from a checkout
 
 To evaluate a source commit, start in the checkout. Choose npm or Bun to pack and install it in a fresh consumer directory.
 
-```sh
+```text
 (
   npm ci || exit 1
   tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
@@ -36,7 +98,7 @@ To evaluate a source commit, start in the checkout. Choose npm or Bun to pack an
 )
 ```
 
-```sh
+```text
 (
   npm ci || exit 1
   tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
@@ -55,8 +117,6 @@ To evaluate a source commit, start in the checkout. Choose npm or Bun to pack an
 )
 ```
 
-For an existing tracker, skip initialization. Use `pm package install npm:pm-screen` to install and activate the registry version in that tracker. Node >=22.19 and native Bun are supported. Full-packet consumer acceptance targets SDK 2026.11.5.
-
 ## Commands
 
 Every command defaults to TOON and accepts `--json` with identical versioned semantics. Writes require an operation key; changes also require the exact native item revision from a read. JSON input is explicit inline JSON or stdin, never an automatically opened file.
@@ -71,26 +131,7 @@ Every command defaults to TOON and accepts `--json` with identical versioned sem
 | check | `pm screen check review` | Validate frozen identity; CLI source freshness remains unknown |
 | packet | `pm screen packet review --limit 2 --budget 1600` | Bounded complete candidate witnesses with an opaque continuation |
 
-Example `create` input (replace the illustrative digest with the actual public artifact SHA-256):
-
-```json
-{
-  "question": "Which reports demonstrate lost context?",
-  "protocol": {
-    "protocol_key": "context-loss-v1",
-    "criteria": [{"criterion_id":"context-loss","kind":"inclusion","text":"Reports lost or omitted context","required_evidence":true}],
-    "reviewer_slots": ["first"],
-    "primary_reason_order": ["context-loss"]
-  },
-  "population": {
-    "scope_description": "The explicitly submitted search result frame",
-    "acquisition_refs": [{"public_uri":"https://example.org/results","content_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
-    "declared_complete": false,
-    "entries": [{"entry_id":"result-1","canonical_candidate_id":"result-1","label":"Public report","source_ref":{"public_uri":"https://example.org/report","content_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}],
-    "alias_witnesses": []
-  }
-}
-```
+`question.json` [above](#screen-two-search-results) is a complete `create` input, and `assessment.json` a complete `assess` input.
 
 For `assess`, supply `candidate`, `reviewer`, the owner's `protocol_digest`, the SHA-256 canonical digest of that candidate's `source_ref` as `source_digest`, and `vector`. Each vector row has `criterion_id`, `value` (`met`, `not_met`, `unknown`), `evidence_refs` and `reason`. `next` returns the required protocol/source digests. A missing source is recorded as `unknown` with an empty evidence list, never as a witnessed exclusion.
 
@@ -112,9 +153,9 @@ Bounds: 1..12 criteria, 1 or 2 reviewer slots, 1..128 entries, at most 128 canon
 
 `pm screen packet review --compact` and `screeningPacket(host, { id: 'review', compact: true })` return a fitted `CompactPacket` with `schema_version: 2`. Both modes support pm-cli 2026.11.5. The default v1 command and the SDK's `envelope` and `fitEnvelope` workflow retain their original bytes and exit codes. CLI refusals use the v1 error envelope. Keep `--compact`, `--candidate` if supplied, and the same limit when continuing with `--cursor`. Both versions default to 1,600 tokens and cap pages at 32 KiB. For larger CLI pages, use `--output-budget unbounded` so the host delegates sizing to the package ceiling.
 
-This command projects the layout and first criterion reason from the frozen open-issues packet.
+This command projects the layout and the first criterion reason from the packet of the open issues in our [real-data report](docs/real-data.md).
 
-```sh
+```text
 pm screen packet proof-open-issues --compact --json |
   jq '. as $page | {
     schema_version, judgment_axes, output_complete,
