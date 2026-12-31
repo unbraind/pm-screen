@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2026.12.31 - 2026-12-31
 
 ### Fixed
 
 - The coverage gate breaks the daily release on Node 22.19 ([pm-screen-coverage-gate-node-22](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-coverage-gate-node-22.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#127](https://github.com/unbraind/pm-screen/pull/127))
 
 ## 2026.12.30 - 2026-12-30
 
