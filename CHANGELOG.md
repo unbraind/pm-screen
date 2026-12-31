@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Make the pm-screen README show a complete screening ([pm-screen-readme-walk](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/issues/pm-screen-readme-walk.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#130](https://github.com/unbraind/pm-screen/pull/130))
+- Bump jscpd ([#131](https://github.com/unbraind/pm-screen/pull/131))
+- Bump minimatch from 11.0.12 to 11.0.31 ([#129](https://github.com/unbraind/pm-screen/pull/129))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Fixed
