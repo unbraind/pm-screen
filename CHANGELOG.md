@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Use a patched glob in the coverage tool ([pm-screen-glob-15](https://github.com/unbraind/pm-screen/blob/main/.agents/pm/chores/pm-screen-glob-15.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#136](https://github.com/unbraind/pm-screen/pull/136))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#135](https://github.com/unbraind/pm-screen/pull/135))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#134](https://github.com/unbraind/pm-screen/pull/134))
+
 ## 2027.1.1 - 2027-01-01
 
 ### Fixed
