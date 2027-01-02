@@ -1,6 +1,6 @@
 {
   "name": "pm-screen",
-  "version": "2027.1.1",
+  "version": "2027.1.2",
   "description": "Durable evidence selection, eligibility and exact attrition for agents",
   "author": "@unbraind",
   "entry": "./dist/index.js",
